@@ -1,6 +1,6 @@
 #name "OFC Professional League, OFC Champions League"
-#version "26.0"
-#author "FM 2026 Team"
+#version "27.0"
+#author "FM 2027 Team"
 
 #define PL_LG [184,187,191,194,197,205,208,211,226,229,233,236,241,247] // circuit series
 #define PL_PO [276,283,297] // Leaders play-off group, Challengers play-off group
@@ -63,7 +63,7 @@ round @PL_QualiPO "$ID_OFC_QUALI_PO" type Quali teams 2 matchdays PL_Q subs NUM_
 
 comp Oceania.UefaCup {
 
-pool @CL_participants teams 18 constraints @PL_participants {
+pool @CL_participants teams 11 constraints @PL_participants {
     getChamp(@@NewZealand_LeagueCup_0) // National League Grand Final winner
     getInternationalTeams(Fiji, 1)
     getInternationalTeams(NewCaledonia, 1)
