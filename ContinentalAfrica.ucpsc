@@ -31,19 +31,19 @@
 
 comp Africa.ChampionsLeague {
 
-pool @CAFCL_participants teams 68 {
+pool @CAFCL_participants teams 72 {
     getChamp(@CAFCL_final) // 1 team
     getEuropeanAssessmentTeams([1-16], 1, 2) // 32 teams
-    getEuropeanAssessmentTeams([17-52], 1, 1) // 36 teams
+    getEuropeanAssessmentTeams([17-56], 1, 1) // 40 teams
     getCCSpare() // 2 teams limit
     
-    round "$ID_PRELIMINARY_ROUND" type Quali teams 8 subs NUM_SUBS two_legs matchdays M_CL_P bonus [48000,0,0,0] {
-        get(@CAFCL_participants, 61, 8)
+    round "$ID_PRELIMINARY_ROUND" type Quali teams 16 subs NUM_SUBS two_legs matchdays M_CL_P bonus [48000,0,0,0] {
+        get(@CAFCL_participants, 57, 16)
         getCCSpare()
         
         round @CAFCL_round1 "$ID_FIRST_ROUND" type Quali2 teams 64 subs NUM_SUBS two_legs matchdays M_CL_1 bonus [48000,0,0,0]{ // finishes on 38.
             get(@prev)
-            get(@CAFCL_participants, 1, 60)
+            get(@CAFCL_participants, 1, 56)
             getCCSpare()
             
             
@@ -80,22 +80,22 @@ round type Quarterfinal teams 8 subs NUM_SUBS two_legs matchdays M_CL_Q bonus [1
 
 comp Africa.UEFACup {
 
-pool @cc_all_participants teams 68 constraints @CAFCL_participants {
+pool @cc_all_participants teams 72 constraints @CAFCL_participants {
     getChamp(@CAFCup_final) // 1 team
     reserveAssessmentTeams([1-16], 1) // 16 teams
     fillAssessmentReserves()
-    reserveAssessmentTeams([1-52], 1) // 52 teams
-    getEuropeanAssessmentCupwinner([1-52])
+    reserveAssessmentTeams([1-56], 1) // 52 teams
+    getEuropeanAssessmentCupwinner([1-56])
     fillAssessmentReserves()
     getCCSpare() // 2 teams limit
     
-    round type Quali "$ID_PRELIMINARY_ROUND" teams 8 subs NUM_SUBS two_legs matchdays M_CC_1 {
-        get(@cc_all_participants, 61, 8)
+    round type Quali "$ID_PRELIMINARY_ROUND" teams 16 subs NUM_SUBS two_legs matchdays M_CC_1 {
+        get(@cc_all_participants, 57, 16)
         getCCSpare()
         
         round @CAFCup_first_r type Quali2 "$ID_FIRST_ROUND" teams 64 subs NUM_SUBS two_legs matchdays M_CC_2 {
             get(@prev)
-            get(@cc_all_participants, 1, 60)
+            get(@cc_all_participants, 1, 56)
             getCCSpare()
             
             round @CAFCup_second_r "$ID_SECOND_ROUND" type Quali3 teams 32 subs NUM_SUBS two_legs matchdays M_CC_3 bonus [48000,0,0,0]{ // finishes on 38.

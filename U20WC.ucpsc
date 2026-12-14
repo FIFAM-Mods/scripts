@@ -15,13 +15,22 @@
 #define M_Q_SA_2 [130,133,136,213,216]
 #define M_Q_NAM_1 [59,62,65,95,98]
 #define M_Q_NAM_2 [213,216,219]
-#define M_Q_AFRICA_1 [59,62]
-#define M_Q_AFRICA_2 [95,98]
-#define M_Q_AFRICA_3 [130,133]
-#define M_Q_AFRICA_4 [213,216,219]
-#define M_Q_ASIA_1 [59,62,65,95,98]
-#define M_Q_ASIA_2 [130,133,136]
-#define M_Q_ASIA_3 213
+#define M_Q_NAM_3 222
+#define M_Q_NAM_4 225
+#define M_Q_NAM_5 228
+#define M_Q_AFRICA_1 [59,62,65,95,98]
+#define M_Q_AFRICA_2 [59,62,65]
+#define M_Q_AFRICA_3 95
+#define M_Q_AFRICA_T 97
+#define M_Q_AFRICA_4 98
+#define M_Q_AFRICA_5 [213,216,219]
+#define M_Q_AFRICA_6 222
+#define M_Q_AFRICA_7 225
+#define M_Q_AFRICA_8 228
+#define M_Q_ASIA_1 [59,62,65]
+#define M_Q_ASIA_2 [59,62,65,95,98]
+#define M_Q_ASIA_3 [213,216,219]
+#define M_Q_ASIA_4 222
 #define M_Q_OFC_1 [59,62,65]
 #define M_Q_OFC_2 [130,133,136]
 #define M_Q_OFC_3 219
@@ -29,8 +38,8 @@
 #define Q_GROUPS [@q_a,@q_b,@q_c,@q_d,@q_e,@q_f,@q_g,@q_h,@q_i,@q_j,@q_k,@q_l,@q_m]
 #define E_GROUPS [@e_a,@e_b,@e_c,@e_d,@e_e,@e_f,@e_g,@e_h]
 
-#define M_Q_ASIA_PO_S 220 // AFC-Vorqualifikation (Verlierer @Asia_playoff) - Halbfinale
-#define M_Q_ASIA_PO_F 227 // AFC-Vorqualifikation - Finale
+#define M_Q_ASIA_PO_S 225 // AFC-Vorqualifikation (Verlierer @Asia_playoff) - Halbfinale
+#define M_Q_ASIA_PO_F 228 // AFC-Vorqualifikation - Finale
 #define M_Q_OFC_4 226 // OFC-Entscheidungsspiel um direkten Slot
 #define M_Q_IC_S 290 // Interkontinentales Play-off - Halbfinale
 #define M_Q_IC_F 297 // Interkontinentales Play-off - Finale
@@ -40,13 +49,16 @@
 
 comp U20WorldCup {
 
-pool @main teams 24 sorting CountryStrength <- [@NAM_q_a,@NAM_q_b,@Africa_a,@Africa_b,@IC_final] {
+pool @main teams 24 sorting CountryStrength <- [@NAM_GC_f,@Africa_Cup_f,@IC_final] {
     get([@f_a,@f_b], 1, 2)      // Europa: Top 2 je Gruppe (4)
     get(@f_3rd, 1, 1)           // Europa: bester Gruppendritter (5.)
     get(@SA_final, 1, 4)        // Südamerika: Top 4
-    get([@NAM_q_a,@NAM_q_b], 1, 2) // Nordamerika: unverändert (4)
-    get([@Africa_a,@Africa_b], 1, 2) // Afrika: unverändert (4)
-    get(@Asia_playoff)          // Asien: 4 direkte Sieger
+    getWinner(@NAM_GC_sf)
+    getLoser(@NAM_GC_sf) // Nordamerika: unverändert (4)
+    getWinner(@Africa_Cup_sf)
+    getLoser(@Africa_Cup_sf) // Afrika: unverändert (4)
+    getWinner(@Asia_Cup_semi)
+    getLoser(@Asia_Cup_semi)          // Asien: 4 direkte Sieger
     get(@Asia_po_final)         // Asien: 5. Slot
     get(@OFC_final)             // Ozeanien: 1 direkter Slot
     get(@IC_final)              // interkontinentales Play-off: 1 Slot
@@ -235,7 +247,7 @@ group @SA_final "$ID_U20WC_SOUTHAM_FINAL" type Group2 teams 6 matchdays M_Q_SA_2
 
 // North America
 
-pool @NAM_q teams 34 sorting CountryStrength <- @q_main {
+pool @NAM_q teams 41 sorting CountryStrength <- @q_main {
     getNationalTeam(NorthAmerica)
     changeTeamTypes(YouthA)
     
@@ -244,58 +256,242 @@ pool @NAM_q teams 34 sorting CountryStrength <- @q_main {
     pool @NAM_pot_3 teams 6 sorting Random -> [@NAM_a,@NAM_b,@NAM_c,@NAM_d,@NAM_e,@NAM_f] { get(@NAM_q, 13, 6) }
     pool @NAM_pot_4 teams 6 sorting Random -> [@NAM_a,@NAM_b,@NAM_c,@NAM_d,@NAM_e,@NAM_f] { get(@NAM_q, 19, 6) }
     pool @NAM_pot_5 teams 6 sorting Random -> [@NAM_a,@NAM_b,@NAM_c,@NAM_d,@NAM_e,@NAM_f] { get(@NAM_q, 25, 6) }
-    pool @NAM_pot_6 teams 4 sorting Random -> [@NAM_a,@NAM_b,@NAM_c,@NAM_d,@NAM_e,@NAM_f] { get(@NAM_q, 31, 4) }
+    pool @NAM_pot_6 teams 6 sorting Random -> [@NAM_a,@NAM_b,@NAM_c,@NAM_d,@NAM_e,@NAM_f] { get(@NAM_q, 31, 6) }
+    pool @NAM_pot_7 teams 6 sorting Random -> [@NAM_a,@NAM_b,@NAM_c,@NAM_d,@NAM_e,@NAM_f] { get(@NAM_q, 37, 5) }
 }
 
-group @NAM_a "$ID_U20WC_NAM_A" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get(@prev, 1); shuffleTeams() }
-group @NAM_b "$ID_U20WC_NAM_B" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get(@prev, 2); shuffleTeams() }
-group @NAM_c "$ID_U20WC_NAM_C" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get(@prev, 3); shuffleTeams() }
-group @NAM_d "$ID_U20WC_NAM_D" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get(@prev, 4); shuffleTeams() }
-group @NAM_e "$ID_U20WC_NAM_E" type Group1 teams 5 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_1,@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5], 5); shuffleTeams() }
-group @NAM_f "$ID_U20WC_NAM_F" type Group1 teams 5 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_1,@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5], 6); shuffleTeams() }
+group @NAM_a "$ID_U20WC_NAM_A" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5,@NAM_pot_6,@NAM_pot_7], 1); shuffleTeams() }
+group @NAM_b "$ID_U20WC_NAM_B" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5,@NAM_pot_6,@NAM_pot_7], 2); shuffleTeams() }
+group @NAM_c "$ID_U20WC_NAM_C" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5,@NAM_pot_6,@NAM_pot_7], 3); shuffleTeams() }
+group @NAM_d "$ID_U20WC_NAM_D" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5,@NAM_pot_6,@NAM_pot_7], 4); shuffleTeams() }
+group @NAM_e "$ID_U20WC_NAM_E" type Group1 teams 6 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5,@NAM_pot_6,@NAM_pot_7], 5); shuffleTeams() }
+group @NAM_f "$ID_U20WC_NAM_F" type Group1 teams 5 matchdays M_Q_NAM_1 -> @NAM_q_groups { get([@NAM_pot_2,@NAM_pot_3,@NAM_pot_4,@NAM_pot_5,@NAM_pot_6], 6); shuffleTeams() }
 
-pool @NAM_q_groups teams 6 sorting Random {
+
+pool @NAM_q_groups teams 12 sorting CountryStrength -> [@NAM_GC_pot_1,@NAM_GC_pot_2,@NAM_GC_pot_3,@NAM_GC_pot_4] {
+    get(@NAM_pot_1)
     get(@prev, 1)
+    }
     
-    group @NAM_q_a "$ID_U20WC_NAM_Q_A" type Group2 teams 3 matchdays M_Q_NAM_2 { get(@prev, 1, 3); shuffleTeams() }
-    group @NAM_q_b "$ID_U20WC_NAM_Q_B" type Group2 teams 3 matchdays M_Q_NAM_2 { get(@prev, 4, 3); shuffleTeams() }
-}
-
-// Africa
-
-pool @Africa_q teams 52 sorting CountryStrength <- @q_main {
-    getNationalTeam(Africa)
-    changeTeamTypes(YouthA)
+    pool @NAM_GC_pot_1 teams 3 sorting Random -> [@NAM_GC_a,@NAM_GC_b,@NAM_GC_c] { get(@NAM_q_groups, 1, 3) }
+    pool @NAM_GC_pot_2 teams 3 sorting Random -> [@NAM_GC_a,@NAM_GC_b,@NAM_GC_c] { get(@NAM_q_groups, 4, 3) }
+    pool @NAM_GC_pot_3 teams 3 sorting Random -> [@NAM_GC_a,@NAM_GC_b,@NAM_GC_c] { get(@NAM_q_groups, 7, 3) }
+    pool @NAM_GC_pot_4 teams 3 sorting Random -> [@NAM_GC_a,@NAM_GC_b,@NAM_GC_c] { get(@NAM_q_groups, 10, 3) }
     
-    round "$ID_U20WC_AFRICA_R1" type Round1 teams 40 two_legs matchdays M_Q_AFRICA_1 {
-        get(@prev, 13, 40)
-        getCCSpare() // random sort only
+    group @NAM_GC_a "$ID_U20WC_NAM_Q_A" type Group2 teams 4 matchdays M_Q_NAM_2 -> @NAM_GC_pl_qf { get([@NAM_GC_pot_1,@NAM_GC_pot_2,@NAM_GC_pot_3,@NAM_GC_pot_4], 1); shuffleTeams() }
+    group @NAM_GC_b "$ID_U20WC_NAM_Q_B" type Group2 teams 4 matchdays M_Q_NAM_2 -> @NAM_GC_pl_qf { get([@NAM_GC_pot_1,@NAM_GC_pot_2,@NAM_GC_pot_3,@NAM_GC_pot_4], 2); shuffleTeams() }
+    group @NAM_GC_c "$ID_U20WC_NAM_Q_C" type Group2 teams 4 matchdays M_Q_NAM_2 -> @NAM_GC_pl_qf { get([@NAM_GC_pot_1,@NAM_GC_pot_2,@NAM_GC_pot_3,@NAM_GC_pot_4], 3); shuffleTeams() }
+
+    pool @NAM_GC_pl_qf teams 9 sorting PrevPointsDiff -> @NAM_GC_qf { get([@NAM_GC_a,@NAM_GC_b,@NAM_GC_c], 1,3)}
+    
+    round @NAM_GC_qf "$ID_U20WC_NAM_GC_QF" type Quarterfinal teams 8 matchdays M_Q_NAM_3 -> @NAM_GC_sf {
+        get(@NAM_GC_pl_qf 4,1)
+        get(@NAM_GC_pl_qf 1,1)
+        get(@NAM_GC_pl_qf 3,1)
+        get(@NAM_GC_pl_qf 2,1)
+        get(@NAM_GC_pl_qf 5,1)
+        get(@NAM_GC_pl_qf 8,1)
+        get(@NAM_GC_pl_qf 6,1)
+        get(@NAM_GC_pl_qf 7,1)
         
-        round "$ID_U20WC_AFRICA_R2" type Round2 teams 32 two_legs matchdays M_Q_AFRICA_2 {
-            get(@Africa_q, 1, 12)
-            get(@prev)
-            getCCSpare() // random sort only
-            
-            round "$ID_U20WC_AFRICA_R3" type Round3 teams 16 two_legs matchdays M_Q_AFRICA_3 {
-                get(@prev)
-                
-                pool teams 8 sorting CountryStrength {
-                    get(@prev)
-                    
-                    pool teams 4 sorting Random -> [@Africa_a,@Africa_b] { get(@prev, 1, 4) }
-                    pool teams 4 sorting Random -> [@Africa_a,@Africa_b] { get(@prev, 5, 4) }
-                }
-            }
         }
+        
+        round @NAM_GC_sf "$ID_U20WC_NAM_GC_SF" type Semifinal teams 4 matchdays M_Q_NAM_4 {
+            get(@prev)
+            
+            round @NAM_GC_f "$ID_U20WC_NAM_GC_F" type Final teams 2 matchdays M_Q_NAM_5 -> @main {
+            get(@prev)
+        
     }
 }
 
-group @Africa_a "$ID_U20WC_AFRICA_A" type Group1 teams 4 matchdays M_Q_AFRICA_4 { get(@prev, 1, 2); shuffleTeams() }
-group @Africa_b "$ID_U20WC_AFRICA_B" type Group1 teams 4 matchdays M_Q_AFRICA_4 { get(@prev, 3, 2); shuffleTeams() }
+
+// Africa
+
+pool @Africa_UNAF teams 5 sorting CountryStrength <- @q_main { 
+    getNationalTeam(Algeria)
+    getNationalTeam(Egypt)
+    getNationalTeam(Libya)
+    getNationalTeam(Morocco)
+    getNationalTeam(Tunisia)
+    changeTeamTypes(YouthA)
+
+    pool @Africa_WAFU_UFOA_A teams 9 sorting CountryStrength {
+    getNationalTeam(Gambia)
+    getNationalTeam(Guinea)
+    getNationalTeam(GuineaBissau)
+    getNationalTeam(Liberia)
+    getNationalTeam(Mali)
+    getNationalTeam(Mauritania)
+    getNationalTeam(Senegal)
+    getNationalTeam(SierraLeone)
+    getNationalTeam(CapeVerdeIslands)
+    changeTeamTypes(YouthA)
+    
+    pool @Africa_WAFU_UFOA_B teams 7 sorting CountryStrength {
+    getNationalTeam(Benin)
+    getNationalTeam(BurkinaFaso)
+    getNationalTeam(Ghana)
+    getNationalTeam(CoteDIvoire)
+    getNationalTeam(Niger)
+    getNationalTeam(Nigeria)
+    getNationalTeam(Togo)
+    changeTeamTypes(YouthA)
+    
+    pool @Africa_UNIFFAC teams 8 sorting CountryStrength {
+    getNationalTeam(Cameroon)
+    getNationalTeam(CentralAfricanRep)
+    getNationalTeam(Chad)
+    getNationalTeam(Congo)
+    getNationalTeam(DRCongo)
+    getNationalTeam(EquatorialGuinea)
+    getNationalTeam(Gabon)
+    getNationalTeam(SaoTomeePrincipe)
+    changeTeamTypes(YouthA)
+    
+    pool @Africa_CECAFA teams 11 sorting CountryStrength {
+    getNationalTeam(Burundi)
+    getNationalTeam(Djibouti)
+    getNationalTeam(Ethiopia)
+    getNationalTeam(Kenya)
+    getNationalTeam(Rwanda)
+    getNationalTeam(Sudan)
+    getNationalTeam(Tanzania)
+    getNationalTeam(Uganda)
+    getNationalTeam(Eritrea)
+    getNationalTeam(Somalia)
+    getNationalTeam(SouthSudan)
+    changeTeamTypes(YouthA)
+    
+    pool @Africa_COSAFA teams 14 sorting CountryStrength -> [@Africa_g_UNAF,@Africa_gA_WAFU_A,@Africa_gB_WAFU_A,@Africa_gA_WAFU_B,@Africa_gB_WAFU_B,@Africa_gA_UNIFFAC,@Africa_gB_UNIFFAC,@Africa_gA_CECAFA,@Africa_gB_CECAFA,@Africa_gC_CECAFA,@Africa_gA_COSAFA,@Africa_gB_COSAFA,@Africa_gC_COSAFA] {
+    getNationalTeam(Angola)
+    getNationalTeam(Botswana)
+    getNationalTeam(Comoros)
+    getNationalTeam(Eswatini)
+    getNationalTeam(Lesotho)
+    getNationalTeam(Madagascar)
+    getNationalTeam(Malawi)
+    getNationalTeam(Mozambique)
+    getNationalTeam(Namibia)
+    getNationalTeam(SouthAfrica)
+    getNationalTeam(Zambia)
+    getNationalTeam(Zimbabwe)
+    getNationalTeam(Mauritius)
+    getNationalTeam(Seychelles)
+    changeTeamTypes(YouthA)
+    }
+    }
+    }
+    }
+    }
+    }
+    
+    
+group @Africa_g_UNAF "UNAF_U20_Tournament" type Round1 teams 5 matchdays M_Q_AFRICA_1 -> @Africa_Cup_U20 { get(@Africa_UNAF); shuffleTeams() } // random sort only
+
+group @Africa_gA_WAFU_A "WAFU_A_Gr._a_U20" type Round1 teams 4 matchdays M_Q_AFRICA_2 -> @Africa_WAFU_A_sf { get(@Africa_WAFU_UFOA_A 1); get(@Africa_WAFU_UFOA_A 3); get(@Africa_WAFU_UFOA_A 5); get(@Africa_WAFU_UFOA_A 7); shuffleTeams() } // random sort only
+group @Africa_gB_WAFU_A "WAFU_A_Gr._b_U20" type Round1 teams 4 matchdays M_Q_AFRICA_2 -> @Africa_WAFU_A_sf { get(@Africa_WAFU_UFOA_A 2); get(@Africa_WAFU_UFOA_A 4); get(@Africa_WAFU_UFOA_A 6); get(@Africa_WAFU_UFOA_A 8); shuffleTeams() } // random sort only
+
+    round @Africa_WAFU_A_sf "WAFU_A_SFinal_U20" type Round2 teams 4 matchdays M_Q_AFRICA_3 -> [@Africa_WAFU_A_T, @Africa_WAFU_A_F] { get(@Africa_gA_WAFU_A 1,1); get(@Africa_gB_WAFU_A 1,1); get(@Africa_gB_WAFU_A 2,1); get(@Africa_gA_WAFU_A 2,1) }
+    round @Africa_WAFU_A_T "WAFU_A_3rd_Place_U20" type Round3 teams 2 matchdays M_Q_AFRICA_T { getLoser(@Africa_WAFU_A_sf) }
+    round @Africa_WAFU_A_F "WAFU_A_Final_U20" type Round3 teams 2 matchdays M_Q_AFRICA_4 -> @Africa_Cup_U20 { getWinner(@Africa_WAFU_A_sf) }
+   
+group @Africa_gA_WAFU_B "WAFU_B_Gr._a_U20" type Round1 teams 4 matchdays M_Q_AFRICA_2 -> @Africa_WAFU_B_sf { get(@Africa_WAFU_UFOA_B 1); get(@Africa_WAFU_UFOA_B 3); get(@Africa_WAFU_UFOA_B 5); get(@Africa_WAFU_UFOA_B 7); shuffleTeams() } // random sort only
+group @Africa_gB_WAFU_B "WAFU_B_Gr._b_U20" type Round1 teams 3 matchdays M_Q_AFRICA_2 -> @Africa_WAFU_B_sf { get(@Africa_WAFU_UFOA_B 2); get(@Africa_WAFU_UFOA_B 4); get(@Africa_WAFU_UFOA_B 6); shuffleTeams() } // random sort only   
+   
+    round @Africa_WAFU_B_sf "WAFU_B_SFinal_U20" type round2 teams 4 matchdays M_Q_AFRICA_3 -> [@Africa_WAFU_B_T, @Africa_WAFU_B_F] { get(@Africa_gA_WAFU_B 1,1); get(@Africa_gB_WAFU_B 1,1); get(@Africa_gB_WAFU_B 2,1); get(@Africa_gA_WAFU_B 2,1) }
+    round @Africa_WAFU_B_T "WAFU_B_3rd_Place_U20" type round3 teams 2 matchdays M_Q_AFRICA_T { getLoser(@Africa_WAFU_B_sf) }
+    round @Africa_WAFU_B_F "WAFU_B_Final_U20" type round3 teams 2 matchdays M_Q_AFRICA_4 -> @Africa_Cup_U20 { getWinner(@Africa_WAFU_B_sf) }
+   
+group @Africa_gA_UNIFFAC "UNIFFAC_Gr._a_U20" type Round1 teams 3 matchdays M_Q_AFRICA_2 -> @Africa_UNIFFAC_sf { get(@Africa_UNIFFAC 1); get(@Africa_UNIFFAC 3); get(@Africa_UNIFFAC 5); shuffleTeams() } // random sort only
+group @Africa_gB_UNIFFAC "UNIFFAC_Gr._b_U20" type Round1 teams 3 matchdays M_Q_AFRICA_2 -> @Africa_UNIFFAC_sf { get(@Africa_UNIFFAC 2); get(@Africa_UNIFFAC 4); get(@Africa_UNIFFAC 6); shuffleTeams() } // random sort only   
+   
+    round @Africa_UNIFFAC_sf "UNIFFAC_SFinal_U20" type round2 teams 4 matchdays M_Q_AFRICA_3 -> [@Africa_UNIFFAC_T, @Africa_UNIFFAC_F] { get(@Africa_gA_UNIFFAC 1,1); get(@Africa_gB_UNIFFAC 1,1); get(@Africa_gB_UNIFFAC 2,1); get(@Africa_gA_UNIFFAC 2,1) }
+    round @Africa_UNIFFAC_T "UNIFFAC_3rd_Place_U20" type round3 teams 2 matchdays M_Q_AFRICA_T { getLoser(@Africa_UNIFFAC_sf) }
+    round @Africa_UNIFFAC_F "UNIFFAC_Final_U20" type round3 teams 2 matchdays M_Q_AFRICA_4 -> @Africa_Cup_U20 { getWinner(@Africa_UNIFFAC_sf) }  
+   
+group @Africa_gA_CECAFA "CECAFA_Gr._a_U20" type Round1 teams 3 matchdays M_Q_AFRICA_2 -> @Africa_CECAFA_sf_pl { get(@Africa_CECAFA 1); get(@Africa_CECAFA 4); get(@Africa_CECAFA 7); shuffleTeams() } // random sort only
+group @Africa_gB_CECAFA "CECAFA_Gr._b_U20" type Round1 teams 3 matchdays M_Q_AFRICA_2 -> @Africa_CECAFA_sf_pl { get(@Africa_CECAFA 2); get(@Africa_CECAFA 5); get(@Africa_CECAFA 8); shuffleTeams() } // random sort only   
+group @Africa_gC_CECAFA "CECAFA_Gr._c_U20" type Round1 teams 3 matchdays M_Q_AFRICA_2 -> @Africa_CECAFA_sf_pl { get(@Africa_CECAFA 3); get(@Africa_CECAFA 6); get(@Africa_CECAFA 9); shuffleTeams() } // random sort only  
+
+pool @Africa_CECAFA_sf_pl teams 3 sorting PrevPointsDiff -> @Africa_CECAFA_sf {
+    get(@Africa_gA_CECAFA 2,1)
+    get(@Africa_gB_CECAFA 2,1)
+    get(@Africa_gC_CECAFA 2,1)
+}
+   
+    round @Africa_CECAFA_sf "CECAFA_SFinal_U20" type round2 teams 4 matchdays M_Q_AFRICA_3 -> [@Africa_CECAFA_T, @Africa_CECAFA_F] { get(@Africa_gA_CECAFA 1,1); get(@Africa_gB_CECAFA 1,1); get(@Africa_gC_CECAFA 1,1); get(@Africa_CECAFA_sf_pl 1,1); shuffleTeams() }
+    round @Africa_CECAFA_T "CECAFA_3rd_Place_U20" type round3 teams 2 matchdays M_Q_AFRICA_T { getLoser(@Africa_CECAFA_sf) }
+    round @Africa_CECAFA_F "CECAFA_Final_U20" type round3 teams 2 matchdays M_Q_AFRICA_4 -> @Africa_Cup_U20 { getWinner(@Africa_CECAFA_sf) }    
+   
+group @Africa_gA_COSAFA "COSAFA_Gr._a_U20" type Round1 teams 4 matchdays M_Q_AFRICA_2 -> @Africa_COSAFA_sf_pl { get(@Africa_COSAFA 1); get(@Africa_COSAFA 4); get(@Africa_COSAFA 7); get(@Africa_COSAFA 10); shuffleTeams() } // random sort only
+group @Africa_gB_COSAFA "COSAFA_Gr._b_U20" type Round1 teams 4 matchdays M_Q_AFRICA_2 -> @Africa_COSAFA_sf_pl { get(@Africa_COSAFA 2); get(@Africa_COSAFA 5); get(@Africa_COSAFA 8); get(@Africa_COSAFA 11); shuffleTeams() } // random sort only   
+group @Africa_gC_COSAFA "COSAFA_Gr._c_U20" type Round1 teams 4 matchdays M_Q_AFRICA_2 -> @Africa_COSAFA_sf_pl { get(@Africa_COSAFA 3); get(@Africa_COSAFA 6); get(@Africa_COSAFA 9); get(@Africa_COSAFA 12); shuffleTeams() } // random sort only  
+
+pool @Africa_COSAFA_sf_pl teams 3 sorting PrevPointsDiff -> @Africa_COSAFA_sf {
+    get(@Africa_gA_COSAFA 2,1)
+    get(@Africa_gB_COSAFA 2,1)
+    get(@Africa_gC_COSAFA 2,1)
+}
+   
+    round @Africa_COSAFA_sf "COSAFA_SFinal_U20" type round2 teams 4 matchdays M_Q_AFRICA_3 -> [@Africa_COSAFA_T, @Africa_COSAFA_F] { get(@Africa_gA_COSAFA 1,1); get(@Africa_gB_COSAFA 1,1); get(@Africa_gC_COSAFA 1,1); get(@Africa_COSAFA_sf_pl 1,1); shuffleTeams() }
+    round @Africa_COSAFA_T "COSAFA_3rd_Place_U20" type round3 teams 2 matchdays M_Q_AFRICA_T { getLoser(@Africa_COSAFA_sf) }
+    round @Africa_COSAFA_F "COSAFA_Final_U20" type round3 teams 2 matchdays M_Q_AFRICA_4 -> @Africa_Cup_U20 { getWinner(@Africa_COSAFA_sf) }     
+
+   
+pool @Africa_Cup_U20 teams 12 sorting CountryStrength -> [@Africa_Cup_U20_gA,@Africa_Cup_U20_gB,@Africa_Cup_U20_gC]  { 
+    get(@Africa_g_UNAF 1,2)
+    getWinner(@Africa_WAFU_A_F)
+    getLoser(@Africa_WAFU_A_F)
+    getWinner(@Africa_WAFU_B_F)
+    getLoser(@Africa_WAFU_B_F)
+    getWinner(@Africa_UNIFFAC_F)
+    getLoser(@Africa_UNIFFAC_F)
+    getWinner(@Africa_COSAFA_F)
+    getLoser(@Africa_COSAFA_F)
+    getWinner(@Africa_CECAFA_F)
+    getLoser(@Africa_CECAFA_F)
+    } 
+
+group @Africa_Cup_U20_gA "$ID_U20WC_AFRICA_CUP_A" type Group1 teams 4 matchdays M_Q_AFRICA_5 -> @Africa_Cup_qf_pl { get(@prev, 1); get(@prev, 4); get(@prev, 7); get(@prev, 10); shuffleTeams() }
+group @Africa_Cup_U20_gB "$ID_U20WC_AFRICA_CUP_B" type Group1 teams 4 matchdays M_Q_AFRICA_5 -> @Africa_Cup_qf_pl { get(@prev, 2); get(@prev, 5); get(@prev, 8); get(@prev, 11); shuffleTeams() }
+group @Africa_Cup_U20_gC "$ID_U20WC_AFRICA_CUP_C" type Group1 teams 4 matchdays M_Q_AFRICA_5 -> @Africa_Cup_qf_pl { get(@prev, 3); get(@prev, 6); get(@prev, 9); get(@prev, 12); shuffleTeams() }
+
+pool @Africa_Cup_qf_pl teams 3 sorting PrevPointsDiff -> @Africa_Cup_qf {
+    get(@Africa_Cup_U20_gA 3,1)
+    get(@Africa_Cup_U20_gB 3,1)
+    get(@Africa_Cup_U20_gC 3,1)
+    }
+    
+    round @Africa_Cup_qf "$ID_U20WC_AFRICA_CUP_QFINAL" type Quarterfinal teams 8 matchdays M_Q_AFRICA_6 -> @Africa_Cup_sf { 
+    get(@Africa_Cup_U20_gA 1,1)
+    get(@Africa_Cup_U20_gC 1,1)
+    get(@Africa_Cup_U20_gB 1,1)
+    get(@Africa_Cup_U20_gB 2,1)
+    get(@Africa_Cup_qf_pl 2,1)
+    get(@Africa_Cup_qf_pl 1,1)
+    get(@Africa_Cup_U20_gA 2,1)
+    get(@Africa_Cup_U20_gC 2,1)
+    }
+
+    round @Africa_Cup_sf "$ID_U20WC_AFRICA_CUP_SFINAL" type Semifinal teams 4 matchdays M_Q_AFRICA_7 -> [@Africa_Cup_f,@Africa_Cup_t] {
+    getWinner(@Africa_Cup_qf)
+    
+    }
+    
+    round @Africa_Cup_t "$ID_U20WC_AFRICA_CUP_3rd_Place" type Final3rdPlace teams 2 matchdays M_Q_AFRICA_8 {
+    getLoser(@Africa_Cup_sf)
+    
+    }
+    
+    round @Africa_Cup_f "$ID_U20WC_AFRICA_CUP_FINAL" type Final teams 2 matchdays M_Q_AFRICA_8 {
+    getWinner(@Africa_Cup_sf)
+    
+    }
 
 // Asia
 
-pool @Asia_WestZone teams 25 sorting CountryStrength <- @q_main {
+pool @Asia_Zone teams 47 sorting CountryStrength <- @q_main -> [@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4,@Asia_dp_pot_1,@Asia_dp_pot_2,@Asia_dp_pot_3,@Asia_dp_pot_4,@Asia_dp_pot_5] {
     getNationalTeam(Afghanistan)
     getNationalTeam(Bahrain)
     getNationalTeam(Bangladesh)
@@ -321,103 +517,110 @@ pool @Asia_WestZone teams 25 sorting CountryStrength <- @q_main {
     getNationalTeam(UnitedArabEmirates)
     getNationalTeam(Uzbekistan)
     getNationalTeam(Yemen)
+    getNationalTeam(BruneiDarussalam)
+    getNationalTeam(Cambodia)
+    getNationalTeam(China)
+    getNationalTeam(Taiwan)
+    getNationalTeam(Guam)
+    getNationalTeam(HongKong)
+    getNationalTeam(Indonesia)
+    getNationalTeam(Japan)
+    getNationalTeam(KoreaDPR)
+    getNationalTeam(KoreaRepublic)
+    getNationalTeam(Laos)
+    getNationalTeam(Macao)
+    getNationalTeam(Malaysia)
+    getNationalTeam(Mongolia)
+    getNationalTeam(Myanmar)
+    getNationalTeam(Philippines)
+    getNationalTeam(Singapore)
+    getNationalTeam(Thailand)
+    getNationalTeam(Vietnam)
+    getNationalTeam(Australia)
+    getNationalTeam(TimorLeste)
+    getNationalTeam(NorthernMarianaIslands)
     changeTeamTypes(YouthA)
     
-    pool @Asia_EastZone teams 20 sorting CountryStrength {
-        getNationalTeam(BruneiDarussalam)
-        getNationalTeam(Cambodia)
-        getNationalTeam(China)
-        getNationalTeam(Taiwan)
-        getNationalTeam(Guam)
-        getNationalTeam(HongKong)
-        getNationalTeam(Indonesia)
-        getNationalTeam(Japan)
-        getNationalTeam(KoreaDPR)
-        getNationalTeam(KoreaRepublic)
-        getNationalTeam(Laos)
-        getNationalTeam(Macao)
-        getNationalTeam(Malaysia)
-        getNationalTeam(Mongolia)
-        getNationalTeam(Myanmar)
-        getNationalTeam(Philippines)
-        getNationalTeam(Singapore)
-        getNationalTeam(Thailand)
-        getNationalTeam(Vietnam)
-        getNationalTeam(Australia)
-        changeTeamTypes(YouthA)
-        
-        pool @Asia_W_pot_1 teams 5 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e] { get(@Asia_WestZone, 1, 5) }
-        pool @Asia_W_pot_2 teams 5 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e] { get(@Asia_WestZone, 6, 5) }
-        pool @Asia_W_pot_3 teams 5 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e] { get(@Asia_WestZone, 11, 5) }
-        pool @Asia_W_pot_4 teams 5 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e] { get(@Asia_WestZone, 16, 5) }
-        pool @Asia_W_pot_5 teams 5 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e] { get(@Asia_WestZone, 21, 5) }
-        pool @Asia_E_pot_1 teams 4 sorting Random -> [@Asia_f,@Asia_g,@Asia_h,@Asia_i] { get(@Asia_EastZone, 1, 4) }
-        pool @Asia_E_pot_2 teams 4 sorting Random -> [@Asia_f,@Asia_g,@Asia_h,@Asia_i] { get(@Asia_EastZone, 5, 4) }
-        pool @Asia_E_pot_3 teams 4 sorting Random -> [@Asia_f,@Asia_g,@Asia_h,@Asia_i] { get(@Asia_EastZone, 9, 4) }
-        pool @Asia_E_pot_4 teams 4 sorting Random -> [@Asia_f,@Asia_g,@Asia_h,@Asia_i] { get(@Asia_EastZone, 13, 4) }
-        pool @Asia_E_pot_5 teams 4 sorting Random -> [@Asia_f,@Asia_g,@Asia_h,@Asia_i] { get(@Asia_EastZone, 17, 4) }
     }
-}
+        
+        pool @Asia_qp_pot_1 teams 8 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e,@Asia_f,@Asia_g,@Asia_h] { get(@Asia_Zone, 1, 8) }
+        pool @Asia_qp_pot_2 teams 8 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e,@Asia_f,@Asia_g,@Asia_h] { get(@Asia_Zone, 9, 8) }
+        pool @Asia_qp_pot_3 teams 8 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e,@Asia_f,@Asia_g,@Asia_h] { get(@Asia_Zone, 17, 8) }
+        pool @Asia_qp_pot_4 teams 8 sorting Random -> [@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e,@Asia_f,@Asia_g,@Asia_h] { get(@Asia_Zone, 25, 8) }
+        pool @Asia_dp_pot_1 teams 5 sorting Random -> [@Asia_i,@Asia_j,@Asia_k] { get(@Asia_Zone, 33, 3) }
+        pool @Asia_dp_pot_2 teams 5 sorting Random -> [@Asia_i,@Asia_j,@Asia_k] { get(@Asia_Zone, 36, 3) }
+        pool @Asia_dp_pot_3 teams 5 sorting Random -> [@Asia_i,@Asia_j,@Asia_k] { get(@Asia_Zone, 39, 3) }
+        pool @Asia_dp_pot_4 teams 5 sorting Random -> [@Asia_i,@Asia_j,@Asia_k] { get(@Asia_Zone, 42, 3) }
+        pool @Asia_dp_pot_5 teams 5 sorting Random -> [@Asia_i,@Asia_j,@Asia_k] { get(@Asia_Zone, 45, 3) }
 
-group @Asia_a "$ID_U20WC_ASIA_Q_GROUP_A" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_W_pot_1,@Asia_W_pot_2,@Asia_W_pot_3,@Asia_W_pot_4,@Asia_W_pot_5], 1); shuffleTeams() }
-group @Asia_b "$ID_U20WC_ASIA_Q_GROUP_B" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_W_pot_1,@Asia_W_pot_2,@Asia_W_pot_3,@Asia_W_pot_4,@Asia_W_pot_5], 2); shuffleTeams() }
-group @Asia_c "$ID_U20WC_ASIA_Q_GROUP_C" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_W_pot_1,@Asia_W_pot_2,@Asia_W_pot_3,@Asia_W_pot_4,@Asia_W_pot_5], 3); shuffleTeams() }
-group @Asia_d "$ID_U20WC_ASIA_Q_GROUP_D" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_W_pot_1,@Asia_W_pot_2,@Asia_W_pot_3,@Asia_W_pot_4,@Asia_W_pot_5], 4); shuffleTeams() }
-group @Asia_e "$ID_U20WC_ASIA_Q_GROUP_E" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_W_pot_1,@Asia_W_pot_2,@Asia_W_pot_3,@Asia_W_pot_4,@Asia_W_pot_5], 5); shuffleTeams() }
-group @Asia_f "$ID_U20WC_ASIA_Q_GROUP_F" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_E_pot_1,@Asia_E_pot_2,@Asia_E_pot_3,@Asia_E_pot_4,@Asia_E_pot_5], 1); shuffleTeams() }
-group @Asia_g "$ID_U20WC_ASIA_Q_GROUP_G" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_E_pot_1,@Asia_E_pot_2,@Asia_E_pot_3,@Asia_E_pot_4,@Asia_E_pot_5], 2); shuffleTeams() }
-group @Asia_h "$ID_U20WC_ASIA_Q_GROUP_H" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_E_pot_1,@Asia_E_pot_2,@Asia_E_pot_3,@Asia_E_pot_4,@Asia_E_pot_5], 3); shuffleTeams() }
-group @Asia_i "$ID_U20WC_ASIA_Q_GROUP_I" type Round1 teams 5 matchdays M_Q_ASIA_1 -> @Asia_2nd { get([@Asia_E_pot_1,@Asia_E_pot_2,@Asia_E_pot_3,@Asia_E_pot_4,@Asia_E_pot_5], 4); shuffleTeams() }
-
-pool @Asia_2nd teams 9 sorting PrevPointsDiff {
-    get(@prev, 2)
+group @Asia_a "$ID_U20WC_ASIA_Q_GROUP_A" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 1); shuffleTeams() }
+group @Asia_b "$ID_U20WC_ASIA_Q_GROUP_B" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 2); shuffleTeams() }
+group @Asia_c "$ID_U20WC_ASIA_Q_GROUP_C" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 3); shuffleTeams() }
+group @Asia_d "$ID_U20WC_ASIA_Q_GROUP_D" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 4); shuffleTeams() }
+group @Asia_e "$ID_U20WC_ASIA_Q_GROUP_E" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 5); shuffleTeams() }
+group @Asia_f "$ID_U20WC_ASIA_Q_GROUP_F" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 6); shuffleTeams() }
+group @Asia_g "$ID_U20WC_ASIA_Q_GROUP_G" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 7); shuffleTeams() }
+group @Asia_h "$ID_U20WC_ASIA_Q_GROUP_H" type Round1 teams 4 matchdays M_Q_ASIA_1 -> @Asia_main { get([@Asia_qp_pot_1,@Asia_qp_pot_2,@Asia_qp_pot_3,@Asia_qp_pot_4], 8); shuffleTeams() }
+group @Asia_i "$ID_U20WC_ASIA_Q_GROUP_I" type Round1 teams 5 matchdays M_Q_ASIA_2 { get([@Asia_dp_pot_1,@Asia_dp_pot_2,@Asia_dp_pot_3,@Asia_dp_pot_4,@Asia_dp_pot_5], 1); shuffleTeams() }
+group @Asia_j "$ID_U20WC_ASIA_Q_GROUP_J" type Round1 teams 5 matchdays M_Q_ASIA_2 { get([@Asia_dp_pot_1,@Asia_dp_pot_2,@Asia_dp_pot_3,@Asia_dp_pot_4,@Asia_dp_pot_5], 2); shuffleTeams() }
+group @Asia_k "$ID_U20WC_ASIA_Q_GROUP_K" type Round1 teams 5 matchdays M_Q_ASIA_2 { get([@Asia_dp_pot_1,@Asia_dp_pot_2,@Asia_dp_pot_3,@Asia_dp_pot_4,@Asia_dp_pot_5], 3); shuffleTeams() }
     
-    pool @Asia_main teams 16 sorting CountryStrength {
-        get([@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e,@Asia_f,@Asia_g,@Asia_h,@Asia_i], 1)
-        get(@prev, 1, 7)
+    pool @Asia_main teams 16 sorting CountryStrength -> [@Asia_pot_1,@Asia_pot_2,@Asia_pot_3,@Asia_pot_4] {
+        get([@Asia_a,@Asia_b,@Asia_c,@Asia_d,@Asia_e,@Asia_f,@Asia_g,@Asia_h], 1,2)              
+        
+        }
         
         pool @Asia_pot_1 teams 4 sorting Random -> [@Asia_a2,@Asia_b2,@Asia_c2,@Asia_d2] { get(@prev, 1, 4) }
         pool @Asia_pot_2 teams 4 sorting Random -> [@Asia_a2,@Asia_b2,@Asia_c2,@Asia_d2] { get(@prev, 5, 4) }
         pool @Asia_pot_3 teams 4 sorting Random -> [@Asia_a2,@Asia_b2,@Asia_c2,@Asia_d2] { get(@prev, 9, 4) }
-        pool @Asia_pot_4 teams 4 sorting Random -> [@Asia_a2,@Asia_b2,@Asia_c2,@Asia_d2] { get(@prev, 13, 4) }
-    }
-}
+        pool @Asia_pot_4 teams 4 sorting Random -> [@Asia_a2,@Asia_b2,@Asia_c2,@Asia_d2] { get(@prev, 13, 4) }       
 
-group @Asia_a2 "$ID_U20WC_ASIA_GROUP_A" type Round2 teams 4 matchdays M_Q_ASIA_2 -> @Asia_playoff { get(@prev, 1); shuffleTeams() }
-group @Asia_b2 "$ID_U20WC_ASIA_GROUP_B" type Round2 teams 4 matchdays M_Q_ASIA_2 -> @Asia_playoff { get(@prev, 2); shuffleTeams() }
-group @Asia_c2 "$ID_U20WC_ASIA_GROUP_C" type Round2 teams 4 matchdays M_Q_ASIA_2 -> @Asia_playoff { get(@prev, 3); shuffleTeams() }
-group @Asia_d2 "$ID_U20WC_ASIA_GROUP_D" type Round2 teams 4 matchdays M_Q_ASIA_2 -> @Asia_playoff { get(@prev, 4); shuffleTeams() }
+group @Asia_a2 "$ID_U20WC_ASIA_GROUP_A" type Round3 teams 4 matchdays M_Q_ASIA_3 -> @Asia_Cup_qf { get(@prev, 1); shuffleTeams() }
+group @Asia_b2 "$ID_U20WC_ASIA_GROUP_B" type Round3 teams 4 matchdays M_Q_ASIA_3 -> @Asia_Cup_qf  { get(@prev, 2); shuffleTeams() }
+group @Asia_c2 "$ID_U20WC_ASIA_GROUP_C" type Round3 teams 4 matchdays M_Q_ASIA_3 -> @Asia_Cup_qf  { get(@prev, 3); shuffleTeams() }
+group @Asia_d2 "$ID_U20WC_ASIA_GROUP_D" type Round3 teams 4 matchdays M_Q_ASIA_3 -> @Asia_Cup_qf  { get(@prev, 4); shuffleTeams() }
 
-round @Asia_playoff "$ID_U20WC_ASIA_PLAYOFF" type Round3 teams 8 matchdays M_Q_ASIA_3 {
+round @Asia_Cup_qf  "$ID_U20WC_ASIA_PLAYOFF" type Quarterfinal teams 8 matchdays M_Q_ASIA_4 -> [@Asia_Cup_semi,@Asia_po_semi] {
     get(@Asia_a2, 1); get(@Asia_b2, 1); get(@Asia_c2, 1); get(@Asia_d2, 1)
     get(@Asia_b2, 2); get(@Asia_a2, 2); get(@Asia_d2, 2); get(@Asia_c2, 2)
       
-    round @Asia_po_semi "$ID_U20WC_ASIA_PO_SEMI" type Semifinal teams 4 matchdays M_Q_ASIA_PO_S {
-        getLoser(@Asia_playoff)
-        
-        round @Asia_po_final "$ID_U20WC_ASIA_PO_FINAL" type Final teams 2 matchdays M_Q_ASIA_PO_F {
-            get(@prev)
+      }
+      
+    round @Asia_Cup_semi "$ID_U20WC_ASIA_CUP_SEMI" type Semifinal teams 4 matchdays M_Q_ASIA_PO_S -> @Asia_Cup_final {
+        getWinner(@Asia_Cup_qf)
         }
+        
+        round @Asia_Cup_final "$ID_U20WC_ASIA_CUP_FINAL" type Final teams 2 matchdays M_Q_ASIA_PO_F {
+            getWinner(@prev)
+        }
+        
+     round @Asia_po_semi "$ID_U20WC_ASIA_PO_SEMI" type round4 teams 4 matchdays M_Q_ASIA_PO_S -> @Asia_po_final {
+         getLoser(@Asia_Cup_qf)
+         
+         round @Asia_po_final "$ID_U20WC_ASIA_PO_FINAL" type round5 teams 2 matchdays M_Q_ASIA_PO_F {
+             getWinner(@Asia_po_semi)
+                      
     }
-
 }
+
 
 // Oceania
 
-pool @OFC_q teams 11 sorting CountryStrength <- @q_main {
+pool @OFC_q teams 14 sorting CountryStrength <- @q_main {
     getNationalTeam(Oceania)
     changeTeamTypes(YouthA)
     
     league @OFC_q_r1 type Round1 "$ID_U20WC_OFC_QUALI" teams 4 matchdays M_Q_OFC_1 {
         get(@prev, 8, 4)
         
-        pool @OFC_pot_1 teams 4 sorting Random -> [@OFC_a,@OFC_b] { get(@OFC_q, 1, 4) }
-        pool @OFC_pot_2 teams 4 sorting Random -> [@OFC_a,@OFC_b] { get(@OFC_q, 5, 3); get(@prev, 1); }
+        pool @OFC_pot_1 teams 2 sorting Random -> [@OFC_a,@OFC_b] { get(@OFC_q, 1, 2) }
+        pool @OFC_pot_2 teams 4 sorting Random -> [@OFC_a,@OFC_b] { get(@OFC_q, 3, 4) }
+        pool @OFC_pot_3 teams 2 sorting Random -> [@OFC_a,@OFC_b] { get(@OFC_q, 7, 1); get(@prev, 1); }
     }
 }
 
-group @OFC_a "$ID_U20WC_OFC_A" teams 4 type Round2 matchdays M_Q_OFC_2 { get(@prev, 1, 2); shuffleTeams() }
-group @OFC_b "$ID_U20WC_OFC_B" teams 4 type Round2 matchdays M_Q_OFC_2 { get(@prev, 3, 2); shuffleTeams() }
+group @OFC_a "$ID_U20WC_OFC_A" teams 4 type Round2 matchdays M_Q_OFC_2 { get(@OFC_pot_1, 1); get(@OFC_pot_2, 1,2); get(@OFC_pot_3, 1); shuffleTeams() }
+group @OFC_b "$ID_U20WC_OFC_B" teams 4 type Round2 matchdays M_Q_OFC_2 { get(@OFC_pot_1, 2); get(@OFC_pot_2, 3,2); get(@OFC_pot_3, 2); shuffleTeams() }
 
 round @OFC_playoff "$ID_U20WC_OFC_PLAYOFF" type Round3 teams 4 matchdays M_Q_OFC_3 <- [@OFC_a,@OFC_b] {
     get(@OFC_a, 1)

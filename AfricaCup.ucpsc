@@ -66,15 +66,15 @@ pool @3p teams 6 sorting PrevPointsDiff <- ACN_GROUPS {
 
 comp AfricaCupQ {
 
-pool @q_participants teams 52 sorting CountryStrength {
+pool @q_participants teams 56 sorting CountryStrength {
     getNationalTeam(Africa)
     
-    round type Round1 teams 8 subs NUM_SUBS two_legs matchdays M_Q_ACN_R1 {
-        get(@q_participants, 45, 8)
+    round type Round1 teams 16 subs NUM_SUBS two_legs matchdays M_Q_ACN_R1 {
+        get(@q_participants, 41, 16)
         getCCSpare() // randomly sort only
         
         pool @q_groups teams 48 sorting CountryStrength {
-            get(@q_participants, 1, 44)
+            get(@q_participants, 1, 40)
             get(@prev)
             
             pool @q_pot_1 teams 12 sorting Random -> Q_ACN_GROUPS { get(@prev, 1, 12) }
