@@ -1,8 +1,9 @@
 #name "AFC Champions League Elite, AFC Champions League Two, AFC Challenge League"
-#author "FM 2025 Team"
-#version "25.0"
+#author "FM 2027 Team"
+#version "27.0"
 
-#define M_ACL_PO 17
+#define M_ACL_PO_1 17
+#define M_ACL_PO_2 24
 #define M_ACL_LG1 73
 #define M_ACL_LG2 87
 #define M_ACL_LG3 108
@@ -12,16 +13,19 @@
 #define M_ACL_LG7 198
 #define M_ACL_LG8 205
 #define M_ACL_L [227,234]
-#define M_ACL_Q [241,248]
-#define M_ACL_S [276,283]
+#define M_ACL_Q 241
+#define M_ACL_S 276
 #define M_ACL_F 304
-#define M_A2_PO 31
+#define M_A2_PO_1 31
+#define M_A2_PO_2 38
+#define M_A2_PO_3 42
 #define M_A2_G [74,88,109,123,144,158]
 #define M_A2_L [228,235]
 #define M_A2_Q [242,249]
 #define M_A2_S [277,284]
 #define M_A2_F 305
-#define M_ACH_PRE 45
+#define M_ACH_PRE_1 45
+#define M_ACH_PRE_2 52
 #define M_ACH_G [88,109,123]
 #define M_ACH_Q [242,249]
 #define M_ACH_S [277,284]
@@ -30,93 +34,178 @@
 
 comp Asia.ChampionsLeague {
 
-// 26 teams + 4 slots for AFC CL Elite and AFC CL Two winners (2 slots for West/East region)
-pool @ACL_participants teams 30 {
+// 36 teams + 4 slots for AFC CL Elite and AFC CL Two winners (2 slots per West/East region)
+pool @ACL_participants teams 40 {
     
-    // Associations 1-4 delegate a cup winner in this competition
+    // Associations 1-5 delegate a cup winner in this competition
     
-    // West - 15 slots (13 teams + 2 empty slots)
-    // Teams will play in Group stage
-    getEuropeanAssessmentTeams([1-3], 1, 2) //  6 teams
-    getEuropeanAssessmentTeams(4, 1, 1) // 1 team
-    // Teams potentially may play in Play-Off (if losers count from ACL PO is not 4)
-    reserveAssessmentTeams(1, 1) // 1 team
-    getEuropeanAssessmentCupwinner(1)
+    // West - 18 slots (13 teams direct + 5 play-off)
+    // Direct (13 teams, 4 cup winners)
+    reserveAssessmentTeams(1, 3) // 3 teams
+    reserveAssessmentTeams(2, 3) // 3 teams
+    reserveAssessmentTeams(3, 3) // 3 teams
+    reserveAssessmentTeams(4, 2) // 2 teams
+    reserveAssessmentTeams(5, 1) // 1 team
+    reserveAssessmentTeams(6, 1) // 1 team
+    getEuropeanAssessmentCupwinner([1-4])
     fillAssessmentReserves()
-    getEuropeanAssessmentTeams([5-6], 1, 1) // 2 teams
-    // Teams will play in Play-Off
-    reserveAssessmentTeams([2-4], 1) // 3 teams
-    getEuropeanAssessmentCupwinner([2-4])
+    // <one empty slot here>
+    // Play-Off (5 teams, 1 cup winner)
+    reserveAssessmentTeams(1, 1)
     fillAssessmentReserves()
-    // East (Association ID 100+ is used to indicate East region) - 15 slots (13 teams + 2 empty slots)
-    // Teams will play in Group stage
-    getEuropeanAssessmentTeams([101-103], 1, 2) //  6 teams
-    getEuropeanAssessmentTeams(104, 1, 1) // 1 team
-    // Teams potentially may play in Play-Off (if losers count from ACL PO is not 4)
-    reserveAssessmentTeams(101, 1) // 1 team
-    getEuropeanAssessmentCupwinner(101)
+    reserveAssessmentTeams(2, 1)
     fillAssessmentReserves()
-    getEuropeanAssessmentTeams([105-106], 1, 1) // 2 teams
-    // Teams will play in Play-Off
-    reserveAssessmentTeams([102-104], 1) // 3 teams
-    getEuropeanAssessmentCupwinner([102-104])
+    reserveAssessmentTeams(5, 1)
+    getEuropeanAssessmentCupwinner(5)
     fillAssessmentReserves()
-    // add winners of AFC CL Elite and AFC CL Two, 3 teams per country limit
+    reserveAssessmentTeams(7, 1)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(1, 1)
+    fillAssessmentReserves()
+    // <one empty slot here>
+    
+    // East (Association ID 100+ is used to indicate East region) - 18 slots (13 teams direct + 5 play-off)
+    // Direct (13 teams, 4 cup winners)
+    reserveAssessmentTeams(101, 3) // 3 teams
+    reserveAssessmentTeams(102, 3) // 3 teams
+    reserveAssessmentTeams(103, 3) // 3 teams
+    reserveAssessmentTeams(104, 2) // 2 teams
+    reserveAssessmentTeams(105, 1) // 1 team
+    reserveAssessmentTeams(106, 1) // 1 team
+    getEuropeanAssessmentCupwinner([101-104])
+    fillAssessmentReserves()
+    // <one empty slot here>
+    // Play-Off (5 teams, 1 cup winner)
+    reserveAssessmentTeams(101, 1)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(102, 1)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(105, 1)
+    getEuropeanAssessmentCupwinner(105)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(107, 1)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(101, 1)
+    fillAssessmentReserves()
+    // <one empty slot here>
+    
+    // add winners of AFC CL Elite and AFC CL Two
+    // set successors and predecessors links
+    getCCSpare()
+}
+
+// WEST
+// case 14+5: 1x1 => 2x2 final
+
+round @ACL_PO_W_1a "$ID_PLAYOFF_ROUND_WEST_1" type Quali teams 2 matchdays M_ACL_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACL_participants {
+    get(@ACL_participants, 18, 2)
     getCCSpare()
     
-    round @ACL_PO_W "$ID_PLAYOFF_ROUND_WEST" type PreRound1 teams 6 matchdays M_ACL_PO subs SUBS bonus [0,0,0,0] -> @ACL_league_pool_W {
-        get(@ACL_participants, 10, 6)
-    }
-    
-    round @ACL_PO_E "$ID_PLAYOFF_ROUND_EAST" type PreRound1 teams 6 matchdays M_ACL_PO subs SUBS bonus [0,0,0,0] -> @ACL_league_pool_E {
-        get(@ACL_participants, 25, 6)
+    round @ACL_PO_W_1b "$ID_PLAYOFF_ROUND_WEST_2" type Quali2 teams 4 matchdays M_ACL_PO_2 subs SUBS bonus [0,0,0,0] ~> [@ACL_league_pool_W,@ACLTwo_groups_W] {
+        get(@ACL_participants, 15, 3)
+        get(@prev)
+        getCCSpare()
     }
 }
 
-pool @ACL_league_pool_W teams 12 {
-    get(@ACL_participants, 1, 9)
-    getWinner(@ACL_PO_W)
+// case 14+6: 2x2 => 2x2 final
+
+round @ACL_PO_W_2a "$ID_PLAYOFF_ROUND_WEST_1" type Quali teams 4 matchdays M_ACL_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACL_participants {
+    get(@ACL_participants, 17, 4)
     getCCSpare()
     
-    pool @ACL_league_matches_W teams 96 {
+    round @ACL_PO_W_2b "$ID_PLAYOFF_ROUND_WEST_2" type Quali2 teams 4 matchdays M_ACL_PO_2 subs SUBS bonus [0,0,0,0] ~> [@ACL_league_pool_W,@ACLTwo_groups_W] {
+        get(@ACL_participants, 15, 2)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// cases 13+5 and 13+6: 3x3 final
+
+round @ACL_PO_W_3 "$ID_PLAYOFF_ROUND_WEST" type Quali2 teams 6 matchdays M_ACL_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACL_participants ~> [@ACL_league_pool_W,@ACLTwo_groups_W] {
+    get(@ACL_participants, 15, 6)
+    getCCSpare()
+}
+
+// EAST
+// case 14+5: 1x1 => 2x2 final
+
+round @ACL_PO_E_1a "$ID_PLAYOFF_ROUND_EAST_1" type Quali teams 2 matchdays M_ACL_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACL_participants {
+    get(@ACL_participants, 38, 2)
+    getCCSpare()
+    
+    round @ACL_PO_E_1b "$ID_PLAYOFF_ROUND_EAST_2" type Quali2 teams 4 matchdays M_ACL_PO_2 subs SUBS bonus [0,0,0,0] ~> [@ACL_league_pool_E,@ACLTwo_groups_E] {
+        get(@ACL_participants, 35, 3)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// case 14+6: 2x2 => 2x2 final
+
+round @ACL_PO_E_2a "$ID_PLAYOFF_ROUND_EAST_1" type Quali teams 4 matchdays M_ACL_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACL_participants {
+    get(@ACL_participants, 37, 4)
+    getCCSpare()
+    
+    round @ACL_PO_E_2b "$ID_PLAYOFF_ROUND_EAST_2" type Quali2 teams 4 matchdays M_ACL_PO_2 subs SUBS bonus [0,0,0,0] ~> [@ACL_league_pool_E,@ACLTwo_groups_E] {
+        get(@ACL_participants, 35, 2)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// cases 13+5 and 13+6: 3x3 final
+
+round @ACL_PO_E_3 "$ID_PLAYOFF_ROUND_EAST" type Quali2 teams 6 matchdays M_ACL_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACL_participants ~> [@ACL_league_pool_E,@ACLTwo_groups_E] {
+    get(@ACL_participants, 35, 6)
+    getCCSpare()
+}
+
+pool @ACL_league_pool_W teams 16 {
+    get(@ACL_participants, 1, 14)
+    // add play-off winners
+    getCCSpare()
+    
+    pool @ACL_league_matches_W teams 128 {
         getCCSpare() // generate 8 matchdays
         
-        round @ACL_lg1_W "$ID_LEAGUE_PHASE_WEST_MATCH_1" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG1 bonus [767000,0,0,0] subs SUBS { get(@prev, 1, 12); }
-        round @ACL_lg2_W "$ID_LEAGUE_PHASE_WEST_MATCH_2" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG2 bonus [0,0,0,0] subs SUBS { get(@prev, 13, 12); }
-        round @ACL_lg3_W "$ID_LEAGUE_PHASE_WEST_MATCH_3" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG3 bonus [0,0,0,0] subs SUBS { get(@prev, 25, 12); }
-        round @ACL_lg4_W "$ID_LEAGUE_PHASE_WEST_MATCH_4" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG4 bonus [0,0,0,0] subs SUBS { get(@prev, 37, 12); }
-        round @ACL_lg5_W "$ID_LEAGUE_PHASE_WEST_MATCH_5" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG5 bonus [0,0,0,0] subs SUBS { get(@prev, 49, 12); }
-        round @ACL_lg6_W "$ID_LEAGUE_PHASE_WEST_MATCH_6" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG6 bonus [0,0,0,0] subs SUBS { get(@prev, 61, 12); }
-        round @ACL_lg7_W "$ID_LEAGUE_PHASE_WEST_MATCH_7" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG7 bonus [0,0,0,0] subs SUBS { get(@prev, 73, 12); }
-        round @ACL_lg8_W "$ID_LEAGUE_PHASE_WEST_MATCH_8" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG8 bonus [0,0,0,0] subs SUBS { get(@prev, 85, 12); }
+        round @ACL_lg1_W "$ID_LEAGUE_PHASE_WEST_MATCH_1" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG1 bonus [767000,0,0,0] subs SUBS { get(@prev, 1, 16); }
+        round @ACL_lg2_W "$ID_LEAGUE_PHASE_WEST_MATCH_2" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG2 bonus [0,0,0,0] subs SUBS { get(@prev, 17, 16); }
+        round @ACL_lg3_W "$ID_LEAGUE_PHASE_WEST_MATCH_3" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG3 bonus [0,0,0,0] subs SUBS { get(@prev, 33, 16); }
+        round @ACL_lg4_W "$ID_LEAGUE_PHASE_WEST_MATCH_4" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG4 bonus [0,0,0,0] subs SUBS { get(@prev, 49, 16); }
+        round @ACL_lg5_W "$ID_LEAGUE_PHASE_WEST_MATCH_5" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG5 bonus [0,0,0,0] subs SUBS { get(@prev, 65, 16); }
+        round @ACL_lg6_W "$ID_LEAGUE_PHASE_WEST_MATCH_6" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG6 bonus [0,0,0,0] subs SUBS { get(@prev, 81, 16); }
+        round @ACL_lg7_W "$ID_LEAGUE_PHASE_WEST_MATCH_7" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG7 bonus [0,0,0,0] subs SUBS { get(@prev, 97, 16); }
+        round @ACL_lg8_W "$ID_LEAGUE_PHASE_WEST_MATCH_8" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG8 bonus [0,0,0,0] subs SUBS { get(@prev, 113, 16); }
     }
 }
 
-pool @ACL_league_pool_E teams 12 {
-    get(@ACL_participants, 16, 9)
-    getWinner(@ACL_PO_E)
+pool @ACL_league_pool_E teams 16 {
+    get(@ACL_participants, 21, 14)
+    // add play-off winners
     getCCSpare()
     
-    pool @ACL_league_matches_E teams 96 {
+    pool @ACL_league_matches_E teams 128 {
         getCCSpare() // generate 8 matchdays
         
-        round @ACL_lg1_E "$ID_LEAGUE_PHASE_EAST_MATCH_1" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG1 bonus [767000,0,0,0] subs SUBS { get(@prev, 1, 12); }
-        round @ACL_lg2_E "$ID_LEAGUE_PHASE_EAST_MATCH_2" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG2 bonus [0,0,0,0] subs SUBS { get(@prev, 13, 12); }
-        round @ACL_lg3_E "$ID_LEAGUE_PHASE_EAST_MATCH_3" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG3 bonus [0,0,0,0] subs SUBS { get(@prev, 25, 12); }
-        round @ACL_lg4_E "$ID_LEAGUE_PHASE_EAST_MATCH_4" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG4 bonus [0,0,0,0] subs SUBS { get(@prev, 37, 12); }
-        round @ACL_lg5_E "$ID_LEAGUE_PHASE_EAST_MATCH_5" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG5 bonus [0,0,0,0] subs SUBS { get(@prev, 49, 12); }
-        round @ACL_lg6_E "$ID_LEAGUE_PHASE_EAST_MATCH_6" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG6 bonus [0,0,0,0] subs SUBS { get(@prev, 61, 12); }
-        round @ACL_lg7_E "$ID_LEAGUE_PHASE_EAST_MATCH_7" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG7 bonus [0,0,0,0] subs SUBS { get(@prev, 73, 12); }
-        round @ACL_lg8_E "$ID_LEAGUE_PHASE_EAST_MATCH_8" type Round1 teams 12 no_flags without_away_goal matchdays M_ACL_LG8 bonus [0,0,0,0] subs SUBS { get(@prev, 85, 12); }
+        round @ACL_lg1_E "$ID_LEAGUE_PHASE_EAST_MATCH_1" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG1 bonus [767000,0,0,0] subs SUBS { get(@prev, 1, 16); }
+        round @ACL_lg2_E "$ID_LEAGUE_PHASE_EAST_MATCH_2" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG2 bonus [0,0,0,0] subs SUBS { get(@prev, 17, 16); }
+        round @ACL_lg3_E "$ID_LEAGUE_PHASE_EAST_MATCH_3" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG3 bonus [0,0,0,0] subs SUBS { get(@prev, 33, 16); }
+        round @ACL_lg4_E "$ID_LEAGUE_PHASE_EAST_MATCH_4" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG4 bonus [0,0,0,0] subs SUBS { get(@prev, 49, 16); }
+        round @ACL_lg5_E "$ID_LEAGUE_PHASE_EAST_MATCH_5" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG5 bonus [0,0,0,0] subs SUBS { get(@prev, 65, 16); }
+        round @ACL_lg6_E "$ID_LEAGUE_PHASE_EAST_MATCH_6" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG6 bonus [0,0,0,0] subs SUBS { get(@prev, 81, 16); }
+        round @ACL_lg7_E "$ID_LEAGUE_PHASE_EAST_MATCH_7" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG7 bonus [0,0,0,0] subs SUBS { get(@prev, 97, 16); }
+        round @ACL_lg8_E "$ID_LEAGUE_PHASE_EAST_MATCH_8" type Round1 teams 16 no_flags without_away_goal matchdays M_ACL_LG8 bonus [0,0,0,0] subs SUBS { get(@prev, 113, 16); }
     }
 }
 
-pool @ACL_league_sorted_pool_W teams 12 <- [@ACL_lg1_W,@ACL_lg2_W,@ACL_lg3_W,@ACL_lg4_W,@ACL_lg5_W,@ACL_lg6_W,@ACL_lg7_W,@ACL_lg8_W] -> @ACL_last16 {
+pool @ACL_league_sorted_pool_W teams 16 <- [@ACL_lg1_W,@ACL_lg2_W,@ACL_lg3_W,@ACL_lg4_W,@ACL_lg5_W,@ACL_lg6_W,@ACL_lg7_W,@ACL_lg8_W] -> @ACL_last16 {
     get(@ACL_league_pool_W)
     getCCSpare() // sort League table
 }
 
-pool @ACL_league_sorted_pool_E teams 12 <- [@ACL_lg1_E,@ACL_lg2_E,@ACL_lg3_E,@ACL_lg4_E,@ACL_lg5_E,@ACL_lg6_E,@ACL_lg7_E,@ACL_lg8_E] -> @ACL_last16 {
+pool @ACL_league_sorted_pool_E teams 16 <- [@ACL_lg1_E,@ACL_lg2_E,@ACL_lg3_E,@ACL_lg4_E,@ACL_lg5_E,@ACL_lg6_E,@ACL_lg7_E,@ACL_lg8_E] -> @ACL_last16 {
     get(@ACL_league_pool_E)
     getCCSpare() // sort League table
 }
@@ -131,10 +220,10 @@ round @ACL_last16 "$ID_TOURNAMENT_EIGHTFINAL" type Last16 teams 16 two_legs matc
     get([@ACL_league_sorted_pool_W,@ACL_league_sorted_pool_E], 3, 1)
     get([@ACL_league_sorted_pool_W,@ACL_league_sorted_pool_E], 4, 1)
     
-    round type Quarterfinal teams 8 two_legs matchdays M_ACL_Q subs SUBS bonus [383000,0,0,0] {
+    round type Quarterfinal teams 8 matchdays M_ACL_Q subs SUBS bonus [383000,0,0,0] {
         get(@prev)
         
-        round type Semifinal teams 4 two_legs matchdays M_ACL_S subs SUBS bonus [575000,0,0,0] {
+        round type Semifinal teams 4 matchdays M_ACL_S subs SUBS bonus [575000,0,0,0] {
             get(@prev)
             
             round @ACL_final type Final teams 2 matchdays M_ACL_F subs SUBS bonus [3830000,5750000,0,0] {
@@ -151,53 +240,142 @@ comp Asia.UefaCup {
     
 pool @ACLTwo_participants teams 34 constraints @ACL_participants {
     
-    // Associations 1-4 delegated cup winner in previous competition
-    // Associations 5-10 delegate cup winner in this competition
+    // West - 10 direct + 5 qualifiers before the titleholder and runner-up adjustments
+    // 10 teams direct
+    reserveAssessmentTeams([1-10], 1)
+    getEuropeanAssessmentCupwinner([6-7])
+    fillAssessmentReserves()
+    // 5 teams quali
+    reserveAssessmentTeams(8, 1)
+    getEuropeanAssessmentCupwinner(8)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(9, 1)
+    getEuropeanAssessmentCupwinner(9)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(10, 1)
+    getEuropeanAssessmentCupwinner(10)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(11, 1)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(12, 1)
+    fillAssessmentReserves()
     
-    // West - 16 teams + 1 empty slot
-    reserveAssessmentTeams([1-10], 1) // 10 teams
-    getEuropeanAssessmentCupwinner([1-6]) // ensure cup winners from associations 1-4 are added
+    // East - 10 direct + 5 qualifiers before the titleholder and runner-up adjustments
+    // 10 teams direct
+    reserveAssessmentTeams([101-110], 1)
+    getEuropeanAssessmentCupwinner([106-107])
     fillAssessmentReserves()
-    reserveAssessmentTeams([7-12], 1) // 6 teams
-    getEuropeanAssessmentCupwinner([7-10])
+    // 5 teams quali
+    reserveAssessmentTeams(108, 1)
+    getEuropeanAssessmentCupwinner(108)
     fillAssessmentReserves()
-    // East - 16 teams + 1 empty slot
-    reserveAssessmentTeams([101-110], 1) // 10 teams
-    getEuropeanAssessmentCupwinner([101-106]) // ensure cup winners from associations 101-104 are added
+    reserveAssessmentTeams(109, 1)
+    getEuropeanAssessmentCupwinner(109)
     fillAssessmentReserves()
-    reserveAssessmentTeams([107-112], 1) // 6 teams
-    getEuropeanAssessmentCupwinner([107-110])
+    reserveAssessmentTeams(110, 1)
+    getEuropeanAssessmentCupwinner(110)
     fillAssessmentReserves()
-    // add winner of AFC Challenge League (if not already added) at position 1. or 18.
+    reserveAssessmentTeams(111, 1)
+    fillAssessmentReserves()
+    reserveAssessmentTeams(112, 1)
+    fillAssessmentReserves()
+    
+    // Apply the Challenge finalists and select both regional play-offs.
     getCCSpare()
-    
-    pool @ACLTwo_W teams 20 <- @ACL_PO_W {
-        getLoser(@ACL_PO_W) // 1-3 teams
-        get(@ACLTwo_participants, 1, 17) // 16 or 17 teams
+}
+
+// W - 5 or 6 entrants for 4 group place(s).
+round @ACLTwo_PO_W_1 "$ID_PLAYOFF_ROUND_WEST" type Quali2 teams 8 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants ~> [@ACLTwo_groups_W,@AChallenge_groups_W] {
+    get(@ACLTwo_participants, 12, 6)
+    getCCSpare()
+}
+
+// W - 5 or 6 entrants for 3 group place(s).
+round @ACLTwo_PO_W_2 "$ID_PLAYOFF_ROUND_WEST" type Quali2 teams 6 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants ~> [@ACLTwo_groups_W,@AChallenge_groups_W] {
+    get(@ACLTwo_participants, 12, 6)
+    getCCSpare()
+}
+
+// W - 5 or 6 entrants for 2 group place(s).
+round @ACLTwo_PO_W_3a "$ID_PLAYOFF_ROUND_WEST_1" type Quali teams 4 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants {
+    get(@ACLTwo_participants, 14, 4)
+    getCCSpare()
+
+    round @ACLTwo_PO_W_3b "$ID_PLAYOFF_ROUND_WEST_2" type Quali2 teams 4 matchdays M_A2_PO_2 subs SUBS bonus [0,0,0,0] ~> [@ACLTwo_groups_W,@AChallenge_groups_W] {
+        get(@ACLTwo_participants, 12, 2)
+        get(@prev)
+        getCCSpare()
     }
-    
-    pool @ACLTwo_E teams 20 <- @ACL_PO_E {
-        getLoser(@ACL_PO_E) // 1-3 teams
-        get(@ACLTwo_participants, 18, 17) // 16 or 17 teams
+}
+
+// W - 5 or 6 entrants for 1 group place(s).
+round @ACLTwo_PO_W_4a "$ID_PLAYOFF_ROUND_WEST_1" type Quali teams 4 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants {
+    get(@ACLTwo_participants, 14, 4)
+    getCCSpare()
+
+    round @ACLTwo_PO_W_4b "$ID_PLAYOFF_ROUND_WEST_2" type Quali teams 4 matchdays M_A2_PO_2 subs SUBS bonus [0,0,0,0] {
+        get(@ACLTwo_participants, 12, 2)
+        get(@prev)
+        getCCSpare()
+
+        round @ACLTwo_PO_W_4c "$ID_PLAYOFF_ROUND_WEST" type Quali2 teams 2 matchdays M_A2_PO_3 subs SUBS bonus [0,0,0,0] ~> [@ACLTwo_groups_W,@AChallenge_groups_W] {
+            get(@prev)
+            getCCSpare()
+        }
     }
 }
 
-round @ACLTwo_PO_W "$ID_PLAYOFF_ROUND_WEST" type PreRound1 teams 8 matchdays M_A2_PO subs SUBS bonus [0,0,0,0] <- @ACLTwo_W {
-    get(@ACLTwo_W, 13, 8)
+// E - 5 or 6 entrants for 4 group place(s).
+round @ACLTwo_PO_E_1 "$ID_PLAYOFF_ROUND_EAST" type Quali2 teams 8 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants ~> [@ACLTwo_groups_E,@AChallenge_groups_E] {
+    get(@ACLTwo_participants, 29, 6)
+    getCCSpare()
 }
 
-round @ACLTwo_PO_E "$ID_PLAYOFF_ROUND_EAST" type PreRound1 teams 8 matchdays M_A2_PO subs SUBS bonus [0,0,0,0] <- @ACLTwo_E {
-    get(@ACLTwo_E, 13, 8)
+// E - 5 or 6 entrants for 3 group place(s).
+round @ACLTwo_PO_E_2 "$ID_PLAYOFF_ROUND_EAST" type Quali2 teams 6 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants ~> [@ACLTwo_groups_E,@AChallenge_groups_E] {
+    get(@ACLTwo_participants, 29, 6)
+    getCCSpare()
 }
 
-pool @ACLTwo_groups_W teams 16 sorting ChampionsCupGroup <- @ACLTwo_PO_W -> [@ACLTwo_a,@ACLTwo_b,@ACLTwo_c,@ACLTwo_d,@ACLTwo_e,@ACLTwo_f,@ACLTwo_g,@ACLTwo_h] {
-    get(@ACLTwo_W, 1, 12) // 12 teams
-    getWinner(@ACLTwo_PO_W) // 4 teams
+// E - 5 or 6 entrants for 2 group place(s).
+round @ACLTwo_PO_E_3a "$ID_PLAYOFF_ROUND_EAST_1" type Quali teams 4 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants {
+    get(@ACLTwo_participants, 31, 4)
+    getCCSpare()
+
+    round @ACLTwo_PO_E_3b "$ID_PLAYOFF_ROUND_EAST_2" type Quali2 teams 4 matchdays M_A2_PO_2 subs SUBS bonus [0,0,0,0] ~> [@ACLTwo_groups_E,@AChallenge_groups_E] {
+        get(@ACLTwo_participants, 29, 2)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// E - 5 or 6 entrants for 1 group place(s).
+round @ACLTwo_PO_E_4a "$ID_PLAYOFF_ROUND_EAST_1" type Quali teams 4 matchdays M_A2_PO_1 subs SUBS bonus [0,0,0,0] <~ @ACLTwo_participants {
+    get(@ACLTwo_participants, 31, 4)
+    getCCSpare()
+
+    round @ACLTwo_PO_E_4b "$ID_PLAYOFF_ROUND_EAST_2" type Quali teams 4 matchdays M_A2_PO_2 subs SUBS bonus [0,0,0,0] {
+        get(@ACLTwo_participants, 29, 2)
+        get(@prev)
+        getCCSpare()
+
+        round @ACLTwo_PO_E_4c "$ID_PLAYOFF_ROUND_EAST" type Quali2 teams 2 matchdays M_A2_PO_3 subs SUBS bonus [0,0,0,0] ~> [@ACLTwo_groups_E,@AChallenge_groups_E] {
+            get(@prev)
+            getCCSpare()
+        }
+    }
+}
+
+pool @ACLTwo_groups_W teams 16 sorting ChampionsCupGroup -> [@ACLTwo_a,@ACLTwo_b,@ACLTwo_c,@ACLTwo_d] {
+    get(@ACLTwo_participants, 1, 11)
+    // Add CL Two winners and all regional Elite play-off losers.
+    getCCSpare()
 }
     
-pool @ACLTwo_groups_E teams 16 sorting ChampionsCupGroup <- @ACLTwo_PO_E -> [@ACLTwo_a,@ACLTwo_b,@ACLTwo_c,@ACLTwo_d,@ACLTwo_e,@ACLTwo_f,@ACLTwo_g,@ACLTwo_h] {
-    get(@ACLTwo_E, 1, 12) // 12 teams
-    getWinner(@ACLTwo_PO_E) // 4 teams
+pool @ACLTwo_groups_E teams 16 sorting ChampionsCupGroup -> [@ACLTwo_e,@ACLTwo_f,@ACLTwo_g,@ACLTwo_h] {
+    get(@ACLTwo_participants, 18, 11)
+    // Add CL Two winners and all regional Elite play-off losers.
+    getCCSpare()
 }
 
 group @ACLTwo_a "A" teams 4 rounds 2 sorting DM matchdays M_A2_G bonus [288000,0,0,0] subs SUBS -> @ACLTwo_last16 { get(@ACLTwo_groups_W, 1, 4) }
@@ -231,57 +409,128 @@ round @ACLTwo_last16 "$ID_TOURNAMENT_EIGHTFINAL" type Last16 teams 16 two_legs m
 
 comp Asia.ConferenceLeague {
 
-pool @AChallenge_participants teams 25 constraints [@ACL_participants,@ACLTwo_participants] {
+pool @AChallenge_participants teams 27 constraints [@ACL_participants,@ACLTwo_participants] {
     
-    // Associations 11-12 delegate cup winner in this competition
-    
-    // West - 15 teams
-    reserveAssessmentTeams([11-25], 1) // 15 teams
+    // West - ranks 11-13 directly, ranks 14-25 in qualifying
+    reserveAssessmentTeams([11-13], 1)
     getEuropeanAssessmentCupwinner([11-12])
     fillAssessmentReserves()
-    // East - 10 teams
-    reserveAssessmentTeams([111-120], 1) // 10 teams
+    reserveAssessmentTeams([14-25], 1)
+    fillAssessmentReserves()
+    // East - 12 quali
+    reserveAssessmentTeams([111-122], 1)
     getEuropeanAssessmentCupwinner([111-112])
     fillAssessmentReserves()
-    
-    pool @AChallenge_W teams 19 <- @ACLTwo_PO_W {
-        getLoser(@ACLTwo_PO_W) // 1-4 teams
-        get(@AChallenge_participants, 1, 15) // 15 teams
-    }
-    
-    pool @AChallenge_E teams 14 <- @ACLTwo_PO_E {
-        getLoser(@ACLTwo_PO_E) // 1-4 teams
-        get(@AChallenge_participants, 16, 10) // 10 teams
-    }
+    getCCSpare() // Select the regional brackets using the number of CL Two elimination places.
 }
 
-round @AChallenge_prelim_W "$ID_PRELIM_ROUND_WEST" type PreRound1 teams 14 matchdays M_ACH_PRE subs SUBS <- @AChallenge_W {
-    get(@AChallenge_W, 6, 14)
+// W - 1 CL Two loser(s), 12 qualifiers for 8 group place(s).
+round @AChallenge_prelim_W_1 "$ID_PRELIM_ROUND_WEST" type Quali2 teams 16 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants ~> @AChallenge_groups_W {
+    get(@AChallenge_participants, 4, 12)
     getCCSpare()
 }
 
-round @AChallenge_prelim_E "$ID_PRELIM_ROUND_EAST" type PreRound1 teams 12 matchdays M_ACH_PRE subs SUBS <- @AChallenge_E {
-    get(@AChallenge_E, 3, 12)
+// W - 2 CL Two loser(s), 12 qualifiers for 7 group place(s).
+round @AChallenge_prelim_W_2 "$ID_PRELIM_ROUND_WEST" type Quali2 teams 14 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants ~> @AChallenge_groups_W {
+    get(@AChallenge_participants, 4, 12)
     getCCSpare()
+}
+
+// W - 3 CL Two loser(s), 12 qualifiers for 6 group place(s).
+round @AChallenge_prelim_W_3 "$ID_PRELIM_ROUND_WEST" type Quali2 teams 12 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants ~> @AChallenge_groups_W {
+    get(@AChallenge_participants, 4, 12)
+    getCCSpare()
+}
+
+// W - 4 CL Two loser(s), 12 qualifiers for 5 group place(s).
+round @AChallenge_prelim_W_4a "$ID_PRELIM_ROUND_WEST_1" type Quali teams 4 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants {
+    get(@AChallenge_participants, 12, 4)
+    getCCSpare()
+
+    round @AChallenge_prelim_W_4b "$ID_PRELIM_ROUND_WEST_2" type Quali2 teams 10 matchdays M_ACH_PRE_2 subs SUBS bonus [0,0,0,0] ~> @AChallenge_groups_W {
+        get(@AChallenge_participants, 4, 8)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// W - 5 CL Two loser(s), 12 qualifiers for 4 group place(s).
+round @AChallenge_prelim_W_5a "$ID_PRELIM_ROUND_WEST_1" type Quali teams 8 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants {
+    get(@AChallenge_participants, 8, 8)
+    getCCSpare()
+
+    round @AChallenge_prelim_W_5b "$ID_PRELIM_ROUND_WEST_2" type Quali2 teams 8 matchdays M_ACH_PRE_2 subs SUBS bonus [0,0,0,0] ~> @AChallenge_groups_W {
+        get(@AChallenge_participants, 4, 4)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// E - 1 CL Two loser(s), 12 qualifiers for 7 group place(s).
+round @AChallenge_prelim_E_1 "$ID_PRELIM_ROUND_EAST" type Quali2 teams 14 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants ~> @AChallenge_groups_E {
+    get(@AChallenge_participants, 16, 12)
+    getCCSpare()
+}
+
+// E - 2 CL Two loser(s), 12 qualifiers for 6 group place(s).
+round @AChallenge_prelim_E_2 "$ID_PRELIM_ROUND_EAST" type Quali2 teams 12 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants ~> @AChallenge_groups_E {
+    get(@AChallenge_participants, 16, 12)
+    getCCSpare()
+}
+
+// E - 3 CL Two loser(s), 12 qualifiers for 5 group place(s).
+round @AChallenge_prelim_E_3a "$ID_PRELIM_ROUND_EAST_1" type Quali teams 4 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants {
+    get(@AChallenge_participants, 24, 4)
+    getCCSpare()
+
+    round @AChallenge_prelim_E_3b "$ID_PRELIM_ROUND_EAST_2" type Quali2 teams 10 matchdays M_ACH_PRE_2 subs SUBS bonus [0,0,0,0] ~> @AChallenge_groups_E {
+        get(@AChallenge_participants, 16, 8)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// E - 4 CL Two loser(s), 12 qualifiers for 4 group place(s).
+round @AChallenge_prelim_E_4a "$ID_PRELIM_ROUND_EAST_1" type Quali teams 8 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants {
+    get(@AChallenge_participants, 20, 8)
+    getCCSpare()
+
+    round @AChallenge_prelim_E_4b "$ID_PRELIM_ROUND_EAST_2" type Quali2 teams 8 matchdays M_ACH_PRE_2 subs SUBS bonus [0,0,0,0] ~> @AChallenge_groups_E {
+        get(@AChallenge_participants, 16, 4)
+        get(@prev)
+        getCCSpare()
+    }
+}
+
+// E - 5 CL Two loser(s), 12 qualifiers for 3 group place(s).
+round @AChallenge_prelim_E_5a "$ID_PRELIM_ROUND_EAST_1" type Quali teams 12 matchdays M_ACH_PRE_1 subs SUBS bonus [0,0,0,0] <~ @AChallenge_participants {
+    get(@AChallenge_participants, 16, 12)
+    getCCSpare()
+
+    round @AChallenge_prelim_E_5b "$ID_PRELIM_ROUND_EAST_2" type Quali2 teams 6 matchdays M_ACH_PRE_2 subs SUBS bonus [0,0,0,0] ~> @AChallenge_groups_E {
+        get(@prev)
+        getCCSpare()
+    }
 }
 
 // West - 12 teams, 3 groups
-pool @AChallenge_groups_W teams 12 sorting ChampionsCupGroup <- @AChallenge_prelim_W {
-    get(@AChallenge_W, 1, 5)
-    get(@AChallenge_prelim_W)
+pool @AChallenge_groups_W teams 12 sorting ChampionsCupGroup {
+    get(@AChallenge_participants, 1, 3)
+    // add play-off winners, add ACL2 play-off losers
+    getCCSpare()
 }
 
 // East - 8 teams, 2 groups
-pool @AChallenge_groups_E teams 8 sorting ChampionsCupGroup <- @AChallenge_prelim_E {
-    get(@AChallenge_E, 1, 2)
-    get(@AChallenge_prelim_E)
+pool @AChallenge_groups_E teams 8 sorting ChampionsCupGroup {
+    // add play-off winners, add ACL2 play-off losers
+    getCCSpare()
 }
 
-group @AChallenge_a "A" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- [@AChallenge_groups_W,@AChallenge_groups_E] { get(@AChallenge_groups_W, 1, 4) }
-group @AChallenge_b "B" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- [@AChallenge_groups_W,@AChallenge_groups_E] { get(@AChallenge_groups_W, 5, 4) }
-group @AChallenge_c "C" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- [@AChallenge_groups_W,@AChallenge_groups_E] { get(@AChallenge_groups_W, 9, 4) }
-group @AChallenge_d "D" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- [@AChallenge_groups_W,@AChallenge_groups_E] { get(@AChallenge_groups_E, 1, 4) }
-group @AChallenge_e "E" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- [@AChallenge_groups_W,@AChallenge_groups_E] { get(@AChallenge_groups_E, 5, 4) }
+group @AChallenge_a "A" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- @AChallenge_groups_W { get(@AChallenge_groups_W, 1, 4) }
+group @AChallenge_b "B" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- @AChallenge_groups_W { get(@AChallenge_groups_W, 5, 4) }
+group @AChallenge_c "C" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- @AChallenge_groups_W { get(@AChallenge_groups_W, 9, 4) }
+group @AChallenge_d "D" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- @AChallenge_groups_E { get(@AChallenge_groups_E, 1, 4) }
+group @AChallenge_e "E" teams 4 sorting DM matchdays M_ACH_G bonus [96000,0,0,0] subs SUBS <- @AChallenge_groups_E { get(@AChallenge_groups_E, 5, 4) }
 
 pool @AChallenge_runnerUps_W teams 3 sorting PRevPointsDiff <- [@AChallenge_a,@AChallenge_b,@AChallenge_c,@AChallenge_d,@AChallenge_e] {
     get([@AChallenge_a,@AChallenge_b,@AChallenge_c], 2, 1)

@@ -28,7 +28,7 @@
 #define N_R1_MATCHES [96,99]
 #define N_R2_MATCHES [131,134,215,218,264,267]
 #define N_FR_MATCHES [426,429,461,464,496,499]
-//#define N_PO_MATCHES [580,583]
+#define N_PO_MATCHES [580,583]
 #define N_GROUPS2 [@N_r2a,@N_r2b,@N_r2c,@N_r2d,@N_r2e,@N_r2f]
 #define N_GROUPS_F [@N_f1,@N_f2,@N_f3]
 
@@ -61,8 +61,7 @@ pool @WC_pool teams 48 sorting DrawWorldCup {
     get(E_GROUPS, 1) // 13 (+12 teams)
     get(@E_playoff_final) // 17 (+4 teams)
     get(@SA_a, 1, 6) // 23 (+6 teams)
-    get(N_GROUPS_F, 1, 1) // 26 (+3 Gruppensieger)
-    get(@N_runnerup, 1, 2) // 28 (+2 beste Gruppenzweite)
+    get(N_GROUPS_F, 1, 2) // 26 (+3 Gruppensieger)
     get(CAF_GROUPS, 1) // 37 (+9 teams)
     get(AFC_GROUPS2, 1, 2) // 43 (+6 teams)
     get(AFC_GROUPS3, 1) // 45 (+2 teams)
@@ -148,8 +147,8 @@ comp QualiWC {
 // Qualification
 /////////////////////
 
-pool @q teams 206 sorting CountryStrength {
-    getNationalTeamWithoutHost([1-39,41-207])
+pool @q teams 223 sorting CountryStrength {
+    getNationalTeamWithoutHost([1-39,41-224])
 }
 
 pool @E_q teams 54 sorting CountryStrength <- @q {
@@ -213,19 +212,19 @@ pool @SA_q teams 10 sorting CountryStrength <- @q {
     getNationalTeamWithoutHost(SouthAmerica)
 }
 
-pool @N_q teams 34 sorting CountryStrength <- @q {
+pool @N_q teams 41 sorting CountryStrength <- @q {
     getNationalTeamWithoutHost(NorthAmerica)
 }
 
-pool @CAF_q teams 52 sorting CountryStrength <- @q {
+pool @CAF_q teams 56 sorting CountryStrength <- @q {
     getNationalTeamWithoutHost(Africa)
 }
 
-pool @AFC_q teams 45 sorting CountryStrength <- @q {
+pool @AFC_q teams 47 sorting CountryStrength <- @q {
     getNationalTeam(Asia) // host is excluded later
 }
 
-pool @OFC_q teams 11 sorting CountryStrength <- @q {
+pool @OFC_q teams 14 sorting CountryStrength <- @q {
     getNationalTeamWithoutHost(Oceania)
 }
 
@@ -301,7 +300,7 @@ pool @CAF_pot_2 teams 9 sorting Random -> CAF_GROUPS <- @CAF_q { get(@prev, 10, 
 pool @CAF_pot_3 teams 9 sorting Random -> CAF_GROUPS <- @CAF_q { get(@prev, 19, 9) }
 pool @CAF_pot_4 teams 9 sorting Random -> CAF_GROUPS <- @CAF_q { get(@prev, 28, 9) }
 pool @CAF_pot_5 teams 9 sorting Random -> CAF_GROUPS <- @CAF_q { get(@prev, 37, 9) }
-pool @CAF_pot_6 teams 7 sorting Random -> CAF_GROUPS <- @CAF_q { get(@prev, 46, 7) }
+pool @CAF_pot_6 teams 9 sorting Random -> CAF_GROUPS <- @CAF_q { get(@prev, 46, 9) }
 
 group @CAF_a "$ID_WCQ_CAF_A" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 1); shuffleTeams() }
 group @CAF_b "$ID_WCQ_CAF_B" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 2); shuffleTeams() }
@@ -310,8 +309,8 @@ group @CAF_d "$ID_WCQ_CAF_D" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_
 group @CAF_e "$ID_WCQ_CAF_E" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 5); shuffleTeams() }
 group @CAF_f "$ID_WCQ_CAF_F" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 6); shuffleTeams() }
 group @CAF_g "$ID_WCQ_CAF_G" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 7); shuffleTeams() }
-group @CAF_h "$ID_WCQ_CAF_H" teams 5 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get([@CAF_pot_1,@CAF_pot_2,@CAF_pot_3,@CAF_pot_4,@CAF_pot_5], 8); shuffleTeams() }
-group @CAF_i "$ID_WCQ_CAF_I" teams 5 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get([@CAF_pot_1,@CAF_pot_2,@CAF_pot_3,@CAF_pot_4,@CAF_pot_5], 9); shuffleTeams() }
+group @CAF_h "$ID_WCQ_CAF_H" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 8); shuffleTeams() }
+group @CAF_i "$ID_WCQ_CAF_I" teams 6 subs NUM_SUBS rounds 1 matchdays CAF_GROUP_MATCHES { get(@prev, 9); shuffleTeams() }
 
 pool @CAF_2nd teams 9 sorting PrevPointsDiff <- CAF_GROUPS {
     get(@prev, 2)
@@ -328,18 +327,18 @@ pool @CAF_2nd teams 9 sorting PrevPointsDiff <- CAF_GROUPS {
 
 // CONCACAF
 
-round @N_r1 "$ID_WCQ_NAM_R1" type Round1 teams 20 subs NUM_SUBS two_legs matchdays N_R1_MATCHES <- @N_q {
-    get(@N_q, 15, 20)
+round @N_r1 "$ID_WCQ_NAM_R1" type Round1 teams 22 subs NUM_SUBS two_legs matchdays N_R1_MATCHES <- @N_q {
+    get(@N_q, 14, 22)
 
 }
-pool @N_r1_winners teams 10 sorting Random <- @N_r1 {
+pool @N_r1_winners teams 11 sorting Random <- @N_r1 {
     get(@N_r1)
 
 
 pool @N_r2_pot1 teams 6 sorting Random -> N_GROUPS2 { get(@N_q, 1, 6) }
 pool @N_r2_pot2 teams 6 sorting Random -> N_GROUPS2 { get(@N_q, 7, 6) }
-pool @N_r2_pot3 teams 6 sorting Random -> N_GROUPS2 { get(@N_q, 13, 2); get(@N_r1_winners, 1, 4) }
-pool @N_r2_pot4 teams 6 sorting Random -> N_GROUPS2 { get(@N_r1_winners, 5, 6) }
+pool @N_r2_pot3 teams 6 sorting Random -> N_GROUPS2 { get(@N_q, 13, 1); get(@N_r1_winners, 1, 5) }
+pool @N_r2_pot4 teams 6 sorting Random -> N_GROUPS2 { get(@N_r1_winners, 6, 6) }
 }
 
 group @N_r2a "$ID_WCQ_NAM_R2_A" teams 4 subs NUM_SUBS rounds 2 matchdays N_R2_MATCHES { get(@prev, 1); shuffleTeams() }
@@ -358,24 +357,32 @@ pool @N_fr_pot2 teams 3 sorting Random -> N_GROUPS_F { get(@N_r2_top2, 4, 3) }
 pool @N_fr_pot3 teams 3 sorting Random -> N_GROUPS_F { get(@N_r2_top2, 7, 3) }
 pool @N_fr_pot4 teams 3 sorting Random -> N_GROUPS_F { get(@N_r2_top2, 10, 3) }
 
-group @N_f1 "$ID_WCQ_NAM_FR_A" teams 4 subs NUM_SUBS rounds 2 matchdays N_FR_MATCHES { get(@prev, 1); shuffleTeams() }
-group @N_f2 "$ID_WCQ_NAM_FR_B" teams 4 subs NUM_SUBS rounds 2 matchdays N_FR_MATCHES { get(@prev, 2); shuffleTeams() }
-group @N_f3 "$ID_WCQ_NAM_FR_C" teams 4 subs NUM_SUBS rounds 2 matchdays N_FR_MATCHES { get(@prev, 3); shuffleTeams() }
+group @N_f1 "$ID_WCQ_NAM_FR_A" teams 4 subs NUM_SUBS rounds 2 matchdays N_FR_MATCHES -> @N_runnerup { get(@prev, 1); shuffleTeams() }
+group @N_f2 "$ID_WCQ_NAM_FR_B" teams 4 subs NUM_SUBS rounds 2 matchdays N_FR_MATCHES -> @N_runnerup { get(@prev, 2); shuffleTeams() }
+group @N_f3 "$ID_WCQ_NAM_FR_C" teams 4 subs NUM_SUBS rounds 2 matchdays N_FR_MATCHES -> @N_runnerup { get(@prev, 3); shuffleTeams() }
 
 pool @N_runnerup teams 3 sorting PrevPointsDiff <- N_GROUPS_F {
-    get(N_GROUPS_F, 2, 1)
+    get([@N_f1,@N_f2,@N_f3], 3)
+    
+    round @N_po "$ID_WCQ_NAM_PO" teams 2 subs NUM_SUBS two_legs matchdays N_PO_MATCHES {
+        get(@N_runnerup 1,2)
+    }
+
+
 
 }
 
 // AFC (connected with AFC Cup)
 
-round @AFC_1 "$ID_WCQ_AFC_R1" type Round1 teams 18 subs NUM_SUBS two_legs matchdays AFC_R1_MATCHES <- @AFC_q {
-    get(@prev, 28, 18)
+round @AFC_1 "$ID_WCQ_AFC_R1" type Round1 teams 20 subs NUM_SUBS two_legs matchdays AFC_R1_MATCHES <- @AFC_q {
+    get(@prev, 27, 20)
+    
+    pool @AFC_1_Win teams 10 sorting countryStrength { getWinner(@AFC_1)}
     
     pool @AFC_pot_1 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 1, 9) }
     pool @AFC_pot_2 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 10, 9) }
-    pool @AFC_pot_3 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 19, 9) }
-    pool @AFC_pot_4 teams 9 sorting Random -> AFC_GROUPS1 { get(@prev) }
+    pool @AFC_pot_3 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 19, 8); get(@AFC_1_Win, 1) }
+    pool @AFC_pot_4 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_1_Win, 2,9) }
 }
 
 group @AFC_1a "$ID_WCQ_AFC_R2_A" type Round2 rounds 2 teams 4 subs NUM_SUBS matchdays AFC_GROUP1_MATCHES { get(@prev, 1); shuffleTeams() }
@@ -388,7 +395,7 @@ group @AFC_1g "$ID_WCQ_AFC_R2_G" type Round2 rounds 2 teams 4 subs NUM_SUBS matc
 group @AFC_1h "$ID_WCQ_AFC_R2_H" type Round2 rounds 2 teams 4 subs NUM_SUBS matchdays AFC_GROUP1_MATCHES { get(@prev, 8); shuffleTeams() }
 group @AFC_1i "$ID_WCQ_AFC_R2_I" type Round2 rounds 2 teams 4 subs NUM_SUBS matchdays AFC_GROUP1_MATCHES { get(@prev, 9); shuffleTeams() }
 
-pool @AFC_groups_pool teams 45 <- AFC_GROUPS1 { // used for AFC Cup later
+pool @AFC_groups_pool teams 46 <- AFC_GROUPS1 { // used for AFC Cup later
     get(AFC_GROUPS1, 1)
     get(AFC_GROUPS1, 2)
     get(AFC_GROUPS1, 3)
@@ -450,8 +457,8 @@ round type Round2 @OFC_semi "$ID_WCQ_OFC_SEMI" teams 4 subs NUM_SUBS two_legs ma
 
 // inter playoff
 
-pool @inter_playoff teams 5 sorting CountryStrength <- [@N_runnerup,@AFC_5th_round,@OFC_final,@SA_a,@CAF_final] {
-    get(@N_runnerup, 3, 1) // der übrig gebliebene, schwächste Gruppenzweite
+pool @inter_playoff teams 5 sorting CountryStrength <- [@N_po,@AFC_5th_round,@OFC_final,@SA_a,@CAF_final] {
+    getWinner(@N_po) // der übrig gebliebene, schwächste Gruppendritte
     get(@AFC_5th_round)
     getLoser(@OFC_final)
     get(@SA_a, 7)
