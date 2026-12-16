@@ -13,7 +13,7 @@
 
 #define AC_GROUPS [@a,@b,@c,@d,@e,@f]
 #define Q_AC_GROUPS [@q_a,@q_b,@q_c,@q_d,@q_e,@q_f]
-#define QWC_AFC_groups_pool @@QualiWC_77
+#define QWC_AFC_groups_pool @@QualiWC_87
 
 #define NUM_SUBS 5
 
@@ -63,16 +63,16 @@ pool @3p teams 6 sorting PrevPointsDiff <- AC_GROUPS {
 
 comp AsiaCupQ {
 
-pool @q_participants teams 45 {
-    getPool(QWC_AFC_groups_pool, 1, 45) // teaminit for first season (2026/2027) (if WC was just played)
+pool @q_participants teams 47 {
+    getPool(QWC_AFC_groups_pool, 1, 47) // teaminit for first season (2026/2027) (if WC was just played)
     
 
-    round type Round1 teams 7 two_legs matchdays M_Q_AC_R1 subs NUM_SUBS {
-        get(@prev, 39, 7)
+    round type Round1 teams 10 two_legs matchdays M_Q_AC_R1 subs NUM_SUBS {
+        get(@prev, 37, 10)
         shuffleTeams()
         
         pool @q_groups teams 24 sorting CountryStrength {
-            get(@q_participants, 19, 20)
+            get(@q_participants, 19, 19)
             get(@prev)
         
             pool @q_pot_1 teams 6 sorting Random -> Q_AC_GROUPS { get(@prev, 1, 6) }

@@ -374,15 +374,15 @@ pool @N_runnerup teams 3 sorting PrevPointsDiff <- N_GROUPS_F {
 
 // AFC (connected with AFC Cup)
 
-round @AFC_1 "$ID_WCQ_AFC_R1" type Round1 teams 20 subs NUM_SUBS two_legs matchdays AFC_R1_MATCHES <- @AFC_q {
-    get(@prev, 27, 20)
+round @AFC_1 "$ID_WCQ_AFC_R1" type Round1 teams 22 subs NUM_SUBS two_legs matchdays AFC_R1_MATCHES <- @AFC_q {
+    get(@prev, 26, 22)
     
-    pool @AFC_1_Win teams 10 sorting countryStrength { getWinner(@AFC_1)}
+    pool @AFC_1_Win teams 11 sorting countryStrength { getWinner(@AFC_1)}
     
     pool @AFC_pot_1 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 1, 9) }
     pool @AFC_pot_2 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 10, 9) }
-    pool @AFC_pot_3 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 19, 8); get(@AFC_1_Win, 1) }
-    pool @AFC_pot_4 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_1_Win, 2,9) }
+    pool @AFC_pot_3 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_q, 19, 7); get(@AFC_1_Win, 1,2) }
+    pool @AFC_pot_4 teams 9 sorting Random -> AFC_GROUPS1 { get(@AFC_1_Win, 3,9) }
 }
 
 group @AFC_1a "$ID_WCQ_AFC_R2_A" type Round2 rounds 2 teams 4 subs NUM_SUBS matchdays AFC_GROUP1_MATCHES { get(@prev, 1); shuffleTeams() }
@@ -395,7 +395,7 @@ group @AFC_1g "$ID_WCQ_AFC_R2_G" type Round2 rounds 2 teams 4 subs NUM_SUBS matc
 group @AFC_1h "$ID_WCQ_AFC_R2_H" type Round2 rounds 2 teams 4 subs NUM_SUBS matchdays AFC_GROUP1_MATCHES { get(@prev, 8); shuffleTeams() }
 group @AFC_1i "$ID_WCQ_AFC_R2_I" type Round2 rounds 2 teams 4 subs NUM_SUBS matchdays AFC_GROUP1_MATCHES { get(@prev, 9); shuffleTeams() }
 
-pool @AFC_groups_pool teams 46 <- AFC_GROUPS1 { // used for AFC Cup later
+pool @AFC_groups_pool teams 47 <- AFC_GROUPS1 { // used for AFC Cup later
     get(AFC_GROUPS1, 1)
     get(AFC_GROUPS1, 2)
     get(AFC_GROUPS1, 3)
