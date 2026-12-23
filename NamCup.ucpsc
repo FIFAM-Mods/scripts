@@ -2,6 +2,7 @@
 #author "FM 2027 Team"
 #version "27.0"
 
+#define M_GC_P [263,266]
 #define M_GC_G [337,341,345]
 #define M_GC_Q 349
 #define M_GC_S 353
@@ -17,7 +18,7 @@
 #define GC_GROUPS [@a,@b,@c,@d]
 #define NL_GROUPS_A [@A_a,@A_b]
 #define NL_GROUPS_B [@B_a,@B_b,@B_c,@B_d]
-#define NL_GROUPS_C [@C_a,@C_b]
+#define NL_GROUPS_C [@C_a,@C_b,@C_c]
 
 #define NUM_SUBS 5
 
@@ -29,11 +30,19 @@ pool @pool_gc_quali teams 14 sorting CountryStrength {
     get(@pool_copaamerica, 5, 4) // 4
     get(NL_GROUPS_A, 3) // 2
     get(NL_GROUPS_A, 4) // 2
-    get(NL_GROUPS_B, 2) // 4
-    get(NL_GROUPS_C, 1) // 2
+    get(@nl_q_second_places_b 1,2) // 2
+    getWinner(@nl_play_in) // 4
     
-    round @gc_quali type Quali teams 14 subs NUM_SUBS matchdays M_NL_S {
-        get(@prev)
+    
+    round @gc_quali type Quali teams 14 two_legs subs NUM_SUBS matchdays M_GC_P {
+        get(@pool_gc_quali 1,7)
+        get(@pool_gc_quali 14,1)
+        get(@pool_gc_quali 13,1)
+        get(@pool_gc_quali 12,1)
+        get(@pool_gc_quali 11,1)
+        get(@pool_gc_quali 10,1)
+        get(@pool_gc_quali 9,1)
+        get(@pool_gc_quali 8,1)
         
         pool @guests teams 2 sorting Random {
             getNationalTeam([SaudiArabia,Qatar])
@@ -77,7 +86,7 @@ round type Quarterfinal teams 8 subs NUM_SUBS matchdays M_GC_Q <- GC_GROUPS {
 
 comp NamNLQ {
 
-pool @nl_q_participants teams 34 { // teaminit for first season (always)
+pool @nl_q_participants teams 41 { // teaminit for first season (always)
     get(@nl_ovr) // get teams from Overall Table pool
 
     //getNationalTeamWithoutHost(NorthAmerica)
@@ -117,57 +126,98 @@ pool @nl_q_participants teams 34 { // teaminit for first season (always)
     getNationalTeam(TurksandCaicos) 
     getNationalTeam(USVirginIslands)
     getNationalTeam(BritishVirginIs)
+    getNationalTeam(Anguilla)
+    getNationalTeam(Bonaire)
+    getNationalTeam(FrenchGuiana)
+    getNationalTeam(Guadeloupe)
+    getNationalTeam(Martinique)
+    getNationalTeam(SaintMartin)
+    getNationalTeam(SintMaarten)
        
     
-    group @A_a "$ID_LEAGUE_A_GROUP_1" teams 5 subs NUM_SUBS rounds 1 matchdays M_NL_G -> [@nl_q_first_places] { get(@prev, 5); get(@prev, 7); get(@prev, 9); get(@prev, 11); get(@prev, 13); shuffleTeams() }
-    group @A_b "$ID_LEAGUE_A_GROUP_2" teams 5 subs NUM_SUBS rounds 1 matchdays M_NL_G { get(@prev, 6); get(@prev, 8); get(@prev, 10); get(@prev, 12); get(@prev, 14); shuffleTeams() }
-    group @B_a "$ID_LEAGUE_B_GROUP_1" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 15); get(@prev, 19); get(@prev, 23); shuffleTeams() }
-    group @B_b "$ID_LEAGUE_B_GROUP_2" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 16); get(@prev, 20); get(@prev, 24); shuffleTeams() }
-    group @B_c "$ID_LEAGUE_B_GROUP_3" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 17); get(@prev, 21); get(@prev, 25); shuffleTeams() }
-    group @B_d "$ID_LEAGUE_B_GROUP_4" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 18); get(@prev, 22); get(@prev, 26); shuffleTeams() }
-    group @C_a "$ID_LEAGUE_C_GROUP_1" teams 4 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 27); get(@prev, 29); get(@prev, 31); get(@prev, 33); shuffleTeams() }
-    group @C_b "$ID_LEAGUE_C_GROUP_2" teams 4 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 28); get(@prev, 30); get(@prev, 32); get(@prev, 34); shuffleTeams() }
+    group @A_a "$ID_LEAGUE_A_GROUP_1" teams 6 subs NUM_SUBS rounds 1 matchdays M_NL_G -> [@nl_q_first_places_a] { get(@prev, 5); get(@prev, 7); get(@prev, 9); get(@prev, 11); get(@prev, 13); get(@prev, 15); shuffleTeams() }
+    group @A_b "$ID_LEAGUE_A_GROUP_2" teams 6 subs NUM_SUBS rounds 1 matchdays M_NL_G { get(@prev, 6); get(@prev, 8); get(@prev, 10); get(@prev, 12); get(@prev, 14); get(@prev, 16); shuffleTeams() }
+    group @B_a "$ID_LEAGUE_B_GROUP_1" teams 4 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 17); get(@prev, 21); get(@prev, 25); get(@prev, 29); shuffleTeams() }
+    group @B_b "$ID_LEAGUE_B_GROUP_2" teams 4 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 18); get(@prev, 22); get(@prev, 26); get(@prev, 30); shuffleTeams() }
+    group @B_c "$ID_LEAGUE_B_GROUP_3" teams 4 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 19); get(@prev, 23); get(@prev, 27); get(@prev, 31); shuffleTeams() }
+    group @B_d "$ID_LEAGUE_B_GROUP_4" teams 4 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 20); get(@prev, 24); get(@prev, 28); get(@prev, 32); shuffleTeams() }
+    group @C_a "$ID_LEAGUE_C_GROUP_1" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 33); get(@prev, 36); get(@prev, 39); shuffleTeams() }
+    group @C_b "$ID_LEAGUE_C_GROUP_2" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 34); get(@prev, 37); get(@prev, 40); shuffleTeams() }
+    group @C_c "$ID_LEAGUE_C_GROUP_3" teams 3 subs NUM_SUBS rounds 2 matchdays M_NL_G_2 { get(@prev, 35); get(@prev, 38); get(@prev, 41); shuffleTeams() }
 }
 
-pool @nl_q_first_places teams 2 sorting PrevPointsDiff -> @nl_q_second_places {
+pool @nl_q_first_places_a teams 2 sorting PrevPointsDiff -> @nl_q_second_places_a {
     get(NL_GROUPS_A, 1) // 2 teams
 }
 
-pool @nl_q_second_places teams 2 sorting PrevPointsDiff -> @nl_ovr {
+pool @nl_q_second_places_a teams 2 sorting PrevPointsDiff -> @nl_q_fifth_places_a {
     get(NL_GROUPS_A, 2) // 2 teams
 }
 
-pool @nl_ovr teams 34 -> @nl_participants { // CONCACAF Nations League Overall Table
+pool @nl_q_fifth_places_a teams 2 sorting PrevPointsDiff -> @nl_q_sixth_places_a {
+    get(NL_GROUPS_A, 5) // 2 teams
+}
+
+pool @nl_q_sixth_places_a teams 2 sorting PrevPointsDiff -> @nl_q_second_places_b {
+    get(NL_GROUPS_A, 6) // 2 teams
+}
+
+pool @nl_q_second_places_b teams 4 sorting PrevPointsDiff -> @nl_q_first_places_c {
+    get(NL_GROUPS_B, 2) // 4 teams
+}
+
+pool @nl_q_first_places_c teams 3 sorting PrevPointsDiff -> @nl_q_second_places_c {
+    get(NL_GROUPS_C, 1) // 3 teams
+}
+
+pool @nl_q_second_places_c teams 3 sorting PrevPointsDiff -> @nl_ovr {
+    get(NL_GROUPS_C, 2) // 3 teams
+}
+
+pool @nl_ovr teams 41 -> [@nl_participants,@nl_play_in] { // CONCACAF Nations League Overall Table
     // Direct Quarterfinal - 4 teams
     getNationalTeam(Mexico)
     getNationalTeam(UnitedStates)
     getNationalTeam(Canada)
     getNationalTeam(Panama)
     
-    // League A - 10 teams
+    // League A - 12 teams
     get(NL_GROUPS_A, 1) // 5.
     get(NL_GROUPS_A, 2) // 7.
     get(NL_GROUPS_A, 3) // 9.
-    get(NL_GROUPS_B, 1) // 11.
-    // League B - 12 teams
-    get(NL_GROUPS_A, 4) // 15.
-    get(NL_GROUPS_A, 5) // 17.
-    get(NL_GROUPS_B, 2) // 19.
-    get(NL_GROUPS_C, 1) // 23.
-    get(NL_GROUPS_C, 2) // 25.
-    // League C - 8 teams
-    get(NL_GROUPS_B, 3) // 27.
-    get(NL_GROUPS_C, 3) // 31.
-    get(NL_GROUPS_C, 4) // 33.
+    get(NL_GROUPS_A, 4) // 11.
+    get(NL_GROUPS_B, 1) // 13.
+    // League B - 16 teams
+    get(NL_GROUPS_A, 4) // 17.
+    get(NL_GROUPS_A, 5) // 19.
+    get(NL_GROUPS_B, 2) // 21.
+    get(NL_GROUPS_B, 3) // 25.
+    get(NL_GROUPS_C, 1) // 29.
+    get(@nl_q_second_places_c, 1,1) // 32.
+    // League C - 9 teams
+    get(NL_GROUPS_B, 4) // 33.
+    get(@nl_q_second_places_c, 2,2) // 37.
+    get(NL_GROUPS_C, 3) // 39.
+    
 }
+
+round @nl_play_in type quali2 teams 8 two_legs subs NUM_SUBS matchdays M_NL_Q {
+    get(@nl_q_second_places_c 1,1)
+    get(@nl_q_first_places_c 3,1)
+    get(@nl_q_first_places_c 2,1)
+    get(@nl_q_first_places_c 1,1)
+    get(@nl_q_fifth_places_a 1,2)
+    get(@nl_q_sixth_places_a 1,2)
+}
+
 
 }
 
 comp NamNL {
 
 pool @nl_participants teams 8 {
-    get(@nl_q_first_places) // 2 teams
-    get(@nl_q_second_places) // 2 teams
+    get(@nl_q_first_places_a) // 2 teams
+    get(@nl_q_second_places_a) // 2 teams
     get(@nl_ovr, 1, 4) // 4 teams
     
     round @nl_qfinal type Quarterfinal teams 8 two_legs subs NUM_SUBS matchdays M_NL_Q {

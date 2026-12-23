@@ -140,66 +140,44 @@ pool @CentralAmericanCup_Quarterfinal teams 8 sorting PrevPointsDiff {
 */
 
 comp NorthAmerica.ConferenceLeague {
-
-pool @CaribbeanCup_ppool teams 62 sorting CountryStrength {
+    
+   pool @CaribbeanCup_ppool teams 8 -> @CaribbeanCup_pool {
     getInternationalTeams(DominicanRepublic, 2)
-    getInternationalTeams(Haiti, 2)
+    getInternationalTeams(Haiti, 1)
     getInternationalTeams(Jamaica, 2)
     getInternationalTeams(TrinidadTobago, 2)
-    getInternationalTeams(AntiguaAndBarbuda, 2)
-    getInternationalTeams(Aruba, 2)
-    getInternationalTeams(Barbados, 2)
-    getInternationalTeams(BritishVirginIs, 2)
-    getInternationalTeams(CaymanIslands, 2)
-    getInternationalTeams(Curacao, 2)
-    getInternationalTeams(Dominica, 2)
-    getInternationalTeams(Grenada, 2)
-    getInternationalTeams(Guyana, 2)
-    getInternationalTeams(PuertoRico, 2)
-    getInternationalTeams(StKittsNevis, 2)
-    getInternationalTeams(StLucia, 2)
-    getInternationalTeams(StVincentGren, 2)
-    getInternationalTeams(Surinam, 2)
-    getInternationalTeams(TurksAndCaicos, 2)
-    getInternationalTeams(USVirginIslands, 2)
-    getInternationalTeams(Bahamas, 2)
-    getInternationalTeams(Bermuda, 2)
-    getInternationalTeams(Montserrat, 2)
-    getInternationalTeams(Cuba, 2)
-    getInternationalTeams(Anguilla, 2)
-    getInternationalTeams(Bonaire, 2)
-    getInternationalTeams(FrenchGuiana, 2)
-    getInternationalTeams(Guadeloupe, 2)
-    getInternationalTeams(Martinique, 2)
-    getInternationalTeams(SaintMartin, 2)
-    getInternationalTeams(SintMaarten, 2)
-    
-    pool @CaribbeanCup_pool teams 8 sorting ChampionsCupGroup {
+    getInternationalTeams(Surinam, 1)
+    }
+     
+    pool @CaribbeanCup_pool teams 8 sorting ChampionsCupGroup -> @CaribbeanCup_CaribbeanShield_teams {
     get(@CaribbeanCup_ppool, 1,8)
+    }
     
-    pool @CaribbeanCup_CaribbeanShield_teams teams 2 sorting Random <- @CaribbeanShield_final {
+    pool @CaribbeanCup_CaribbeanShield_teams teams 2 sorting Random <- @CaribbeanShield_final -> [@CaribbeanCup_A,@CaribbeanCup_B] {
         getWinner(@CaribbeanShield_final)
         getLoser(@CaribbeanShield_final)
-        
-        group @CaribbeanCup_A "A" teams 5 subs NUM_SUBS matchdays CARC_G bonus [7000,8000,3000,0] {
-            get(@CaribbeanCup_pool, 1, 4)
-            get(@CaribbeanCup_CaribbeanShield_teams, 1, 1)
         }
         
-        group @CaribbeanCup_B "B" teams 5 subs NUM_SUBS matchdays CARC_G bonus [7000,8000,3000,0] {
+        group @CaribbeanCup_A "A" teams 5 subs NUM_SUBS matchdays CARC_G bonus [7000,8000,3000,0] -> @CaribbeanCup_semi {
+            get(@CaribbeanCup_pool, 1, 4)
+            get(@CaribbeanCup_CaribbeanShield_teams, 1, 1)
+            }
+        
+        group @CaribbeanCup_B "B" teams 5 subs NUM_SUBS matchdays CARC_G bonus [7000,8000,3000,0] -> @CaribbeanCup_semi {
             get(@CaribbeanCup_pool, 5, 4)
             get(@CaribbeanCup_CaribbeanShield_teams, 2, 1)
         }
-        }
-    }
-}
-
-round @CaribbeanCup_semi type Semifinal teams 4 subs NUM_SUBS two_legs matchdays CARC_S <- [@CaribbeanCup_A,@CaribbeanCup_B] {
-    get([@CaribbeanCup_A,@CaribbeanCup_B], 1)
-    get([@CaribbeanCup_B,@CaribbeanCup_A], 2)
+        
+round @CaribbeanCup_semi type Semifinal teams 4 subs NUM_SUBS two_legs matchdays CARC_S {
+    get(@CaribbeanCup_A, 1,1)
+    get(@CaribbeanCup_B, 1,1)
+    get(@CaribbeanCup_B, 2,1)
+    get(@CaribbeanCup_A, 2,1)
+    
     
     round @CaribbeanCup_third type Final3rdPlace teams 2 subs NUM_SUBS two_legs matchdays CARC_F { getLoser(@prev) }
     round @CaribbeanCup_final type Final teams 2 subs NUM_SUBS two_legs matchdays CARC_F { getWinner(@prev) }
+
 }
 
 }
@@ -210,26 +188,26 @@ round @CaribbeanCup_semi type Semifinal teams 4 subs NUM_SUBS two_legs matchdays
 
 comp NorthAmerica.Continental1 {
 
-pool @CaribbeanShield_pool teams 31 constraints @CaribbeanCup_pool sorting countryStrength {
-    getInternationalTeams(DominicanRepublic, 1)
-    getInternationalTeams(Haiti, 1)
+pool @CaribbeanShield_pool teams 31 constraints @CaribbeanCup_pool sorting CountryStrength -> @CFUShield_Round1 {
     getInternationalTeams(Jamaica, 1)
+    getInternationalTeams(Haiti, 1)
+    getInternationalTeams(DominicanRepublic, 1)
+    getInternationalTeams(Surinam, 1)
     getInternationalTeams(TrinidadTobago, 1)
-    getInternationalTeams(AntiguaAndBarbuda, 1)
+    getInternationalTeams(Curacao, 1)
+    getInternationalTeams(PuertoRico, 1)
     getInternationalTeams(Aruba, 1)
     getInternationalTeams(Barbados, 1)
+    getInternationalTeams(AntiguaAndBarbuda, 1)
+    getInternationalTeams(Dominica, 1)
+    getInternationalTeams(TurksAndCaicos, 1)
+    getInternationalTeams(StLucia, 1)
     getInternationalTeams(BritishVirginIs, 1)
     getInternationalTeams(CaymanIslands, 1)
-    getInternationalTeams(Curacao, 1)
-    getInternationalTeams(Dominica, 1)
     getInternationalTeams(Grenada, 1)
     getInternationalTeams(Guyana, 1)
-    getInternationalTeams(PuertoRico, 1)
     getInternationalTeams(StKittsNevis, 1)
-    getInternationalTeams(StLucia, 1)
     getInternationalTeams(StVincentGren, 1)
-    getInternationalTeams(Surinam, 1)
-    getInternationalTeams(TurksAndCaicos, 1)
     getInternationalTeams(USVirginIslands, 1)
     getInternationalTeams(Bahamas, 1)
     getInternationalTeams(Bermuda, 1)
@@ -242,21 +220,52 @@ pool @CaribbeanShield_pool teams 31 constraints @CaribbeanCup_pool sorting count
     getInternationalTeams(Martinique, 1)
     getInternationalTeams(SaintMartin, 1)
     getInternationalTeams(SintMaarten, 1)
-    
-    pool @CaribbeanShield_extra teams 21 sorting Random {
-        get(@CaribbeanShield_pool, 11, 21)
-        
     }
+ 
     
-    
-    shuffleTeams()
-    
-    round @CFUShield_Round1 type Round1 teams 12 subs NUM_SUBS matchdays CARS_1 bonus [5000,0,0,0] {
-        get(@CaribbeanShield_extra, 1, 12)
+    round @CFUShield_Round1 type Round1 teams 30 subs NUM_SUBS matchdays CARS_1 bonus [5000,0,0,0] -> @CFUShield_pl_prof_best {
+        get(@CaribbeanShield_pool, 2, 15)
+        get(@CaribbeanShield_pool, 31, 1)
+        get(@CaribbeanShield_pool, 30, 1)
+        get(@CaribbeanShield_pool, 29, 1)
+        get(@CaribbeanShield_pool, 28, 1)
+        get(@CaribbeanShield_pool, 27, 1)
+        get(@CaribbeanShield_pool, 26, 1)
+        get(@CaribbeanShield_pool, 25, 1)
+        get(@CaribbeanShield_pool, 24, 1)
+        get(@CaribbeanShield_pool, 23, 1)
+        get(@CaribbeanShield_pool, 22, 1)
+        get(@CaribbeanShield_pool, 21, 1)
+        get(@CaribbeanShield_pool, 20, 1)
+        get(@CaribbeanShield_pool, 19, 1)
+        get(@CaribbeanShield_pool, 18, 1)
+        get(@CaribbeanShield_pool, 17, 1)
+        }
+     
+        
+        pool @CFUShield_pl_prof_best teams 16 sorting CountryStrength -> @CFUShield_Last16 {
+            get(@CaribbeanShield_pool, 1,1)
+            getWinner(@CFUShield_Round1)
+            }
         
         round @CFUShield_Last16 "$ID_TOURNAMENT_EIGHTFINAL" type Last16 teams 16 subs NUM_SUBS matchdays CARS_2 bonus [10000,0,0,0] {
-            get(@prev) // 6 Sieger Runde 1
-            get(@CaribbeanShield_pool, 1, 10) // 10 Teams mit Freilos
+            get(@CFUShield_pl_prof_best, 1,1)
+            get(@CFUShield_pl_prof_best, 8,1)
+            get(@CFUShield_pl_prof_best, 3,1)          
+            get(@CFUShield_pl_prof_best, 6,1)
+            get(@CFUShield_pl_prof_best, 5,1)            
+            get(@CFUShield_pl_prof_best, 4,1)
+            get(@CFUShield_pl_prof_best, 7,1)
+            get(@CFUShield_pl_prof_best, 2,1)                                    
+            get(@CFUShield_pl_prof_best, 16,1)
+            get(@CFUShield_pl_prof_best, 9,1)
+            get(@CFUShield_pl_prof_best, 14,1)
+            get(@CFUShield_pl_prof_best, 11,1)
+            get(@CFUShield_pl_prof_best, 12,1)
+            get(@CFUShield_pl_prof_best, 13,1)
+            get(@CFUShield_pl_prof_best, 10,1)
+            get(@CFUShield_pl_prof_best, 15,1)
+        
             
             round @CFUShield_Quarterfinal type Quarterfinal teams 8 subs NUM_SUBS matchdays CARS_Q bonus [200000,0,0,0] {
                 get(@prev)
@@ -264,10 +273,10 @@ pool @CaribbeanShield_pool teams 31 constraints @CaribbeanCup_pool sorting count
                 round type Semifinal teams 4 subs NUM_SUBS matchdays CARS_S bonus [500000,0,0,0] {
                     get(@prev)
                     
-                    round type Final3rdPlace teams 2 subs NUM_SUBS matchdays CARS_F { getLoser(@prev) }
+                    round @CaribbeanShield_3rd_place type Final3rdPlace teams 2 subs NUM_SUBS matchdays CARS_F { getLoser(@prev) }
                     round @CaribbeanShield_final type Final teams 2 subs NUM_SUBS matchdays CARS_F { getWinner(@prev) }
-                }
-            }
+                
+            
         }
     }
 }
